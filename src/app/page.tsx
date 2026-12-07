@@ -1,34 +1,49 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSiteMedia } from "@/lib/use-site-media";
+import { SampleSection } from "@/components/sections/sample-section";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
-import { AboutSection } from "@/components/sections/about-section";
-import { CapabilitiesSection } from "@/components/sections/capabilities-section";
-import { ContactSection } from "@/components/sections/contact-section";
+import {
+  ContactSection,
+  EnquiryPrefill,
+} from "@/components/sections/contact-section";
 import { HeroSection } from "@/components/sections/hero-section";
-import { OngoingWorkSection } from "@/components/sections/ongoing-work-section";
 import { ProductsSection } from "@/components/sections/products-section";
-import { WhyUsSection } from "@/components/sections/why-us-section";
-import { WhatsAppButton } from "@/components/ui/whatsapp-button";
+
 
 export default function Home() {
   const [lang, setLang] = useState<"en" | "hi">("en");
+  const media = useSiteMedia();
+  const [enquiryPrefill, setEnquiryPrefill] = useState<EnquiryPrefill | null>(
+    null
+  );
+
+  useEffect(() => {
+    if(window.location.hash === "#past-orders") window.location.replace("/past-orders");
+  }, []);
+  const handleEnquire = (category: string, message: string) => {
+    setEnquiryPrefill({
+      category,
+      message,
+      timestamp: Date.now(),
+    });
+  };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div lang={lang} className="shop foundry flex flex-col min-h-screen">
       <Header lang={lang} setLang={setLang} />
       <main className="flex-1">
-        <HeroSection lang={lang} />
-        <AboutSection lang={lang} />
-        <ProductsSection lang={lang} />
-        <CapabilitiesSection lang={lang} />
-        <WhyUsSection lang={lang} />
-        <OngoingWorkSection lang={lang} />
-        <ContactSection lang={lang} />
+        <HeroSection lang={lang} media={media} />
+        <ProductsSection
+          lang={lang}
+          onEnquire={handleEnquire}
+        />
+        <SampleSection lang={lang}/>
+        <ContactSection lang={lang} prefill={enquiryPrefill} />
       </main>
       <Footer lang={lang} />
-      <WhatsAppButton />
     </div>
   );
 }

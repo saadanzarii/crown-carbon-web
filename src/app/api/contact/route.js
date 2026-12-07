@@ -1,59 +1,104 @@
-// app/api/contact/route.js
 import nodemailer from "nodemailer";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 export async function POST(request) {
   try {
-    const { name, company, email, phone, message } = await request.json();
+    const body = await request.json();
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    const company = typeof body?.company === "string" ? body.company.trim() : "";
+    const email = typeof body?.email === "string" ? body.email.trim() : "";
+    const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
+    const category = typeof body?.category === "string" ? body.category.trim() : "custom-solution";
+    const message = typeof body?.message === "string" ? body.message.trim() : "";
 
-    // Validate required fields
     if (!name || !email || !message) {
       return Response.json(
-        { error: "Name, email, and message are required" },
+        { error: "Name, email, and message are required." },
         { status: 400 }
       );
     }
 
-    // Create transporter
+    if (!EMAIL_PATTERN.test(email)) {
+      return Response.json(
+        { error: "Please enter a valid email address." },
+        { status: 400 }
+      );
+    }
+
+    // Optional server-side forward to FastAPI if BACKEND_URL is set
+    const backendUrl = process.env.BACKEND_URL?.trim().replace(/\/$/, "");
+    if (backendUrl) {
+      const forwardRes = await fetch(`${backendUrl}/api/inquiries`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, company, email, phone, category, message }),
+      });
+      const forwardBody = await forwardRes.json().catch(() => ({}));
+      return Response.json(forwardBody, { status: forwardRes.status });
+    }
+
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+      return Response.json(
+        {
+          error:
+            "Contact backend is not configured yet. Start the FastAPI backend or configure EMAIL_USER and EMAIL_PASS in .env.local.",
+        },
+        { status: 503 }
+      );
+    }
+
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",
       port: 587,
-      secure: false, // true for 465, false for other ports
+      secure: false,
       auth: {
         user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS, // Use App Password for Gmail
-      },
-      tls: {
-        rejectUnauthorized: false,
+        pass: process.env.EMAIL_PASS,
       },
     });
 
-    // Email to company
+    const safeName = escapeHtml(name);
+    const safeCompany = escapeHtml(company || "Not provided");
+    const safeEmail = escapeHtml(email);
+    const safePhone = escapeHtml(phone || "Not provided");
+    const safeMessage = escapeHtml(message).replace(/\n/g, "<br>");
+
     const companyMailOptions = {
       from: process.env.EMAIL_USER,
-      to: "crowncarbonbrush@gmail.com", // Your company email
+      to: "crowncarbonbrush@gmail.com",
+      replyTo: email,
       subject: `New Contact Form Submission from ${name}`,
       html: `
         <h2>New Contact Form Submission</h2>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Company:</strong> ${company || "Not provided"}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Phone:</strong> ${phone || "Not provided"}</p>
+        <p><strong>Name:</strong> ${safeName}</p>
+        <p><strong>Company:</strong> ${safeCompany}</p>
+        <p><strong>Email:</strong> ${safeEmail}</p>
+        <p><strong>Phone:</strong> ${safePhone}</p>
         <p><strong>Message:</strong></p>
-        <p>${message.replace(/\n/g, "<br>")}</p>
+        <p>${safeMessage}</p>
       `,
     };
 
-    // Auto-reply email to customer
     const customerMailOptions = {
       from: process.env.EMAIL_USER,
       to: email,
       subject: "Thank you for contacting Crown Carbon Brush",
       html: `
         <h2>Thank you for your inquiry</h2>
-        <p>Dear ${name},</p>
+        <p>Dear ${safeName},</p>
         <p>Thank you for contacting Crown Carbon Brush. We have received your inquiry and will get back to you within 24 hours.</p>
         <p><strong>Your message:</strong></p>
-        <p>${message.replace(/\n/g, "<br>")}</p>
+        <p>${safeMessage}</p>
         <br>
         <p>Best regards,<br>Crown Carbon Brush Team</p>
         <hr>
@@ -65,7 +110,6 @@ export async function POST(request) {
       `,
     };
 
-    // Send emails
     await transporter.sendMail(companyMailOptions);
     await transporter.sendMail(customerMailOptions);
 
@@ -74,14 +118,9 @@ export async function POST(request) {
       { status: 200 }
     );
   } catch (error) {
-    console.error("Error sending email:", error);
-    console.error("Error details:", {
-      message: error.message,
-      code: error.code,
-      command: error.command,
-    });
+    console.error("Error processing contact form:", error);
     return Response.json(
-      { error: "Failed to send email", details: error.message },
+      { error: "Failed to process inquiry. Please try again later." },
       { status: 500 }
     );
   }

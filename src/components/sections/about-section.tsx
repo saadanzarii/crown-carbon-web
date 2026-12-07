@@ -1,15 +1,30 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import { Factory, ShieldCheck, Users, MapPin, Award } from "lucide-react";
 import { translations } from "@/lib/translations";
+import { MediaAsset, shouldBypassImageOptimization } from "@/lib/api";
 
 interface AboutSectionProps {
   lang: "en" | "hi";
+  media?: MediaAsset[];
 }
 
-export function AboutSection({ lang }: AboutSectionProps) {
+const DEFAULT_ABOUT_IMAGE = "/assets/carbon_image/carbon3.jpeg";
+
+export function AboutSection({ lang, media = [] }: AboutSectionProps) {
+  const [imageError, setImageError] = useState(false);
   const t = translations[lang].about;
+
+  const remoteAbout = media.find(
+    (item) => item.section === "about" && item.slot_key === "about-main"
+  ) || media.find((item) => item.section === "about");
+
+  const aboutSrc =
+    !imageError && remoteAbout?.url ? remoteAbout.url : DEFAULT_ABOUT_IMAGE;
+  const aboutAlt =
+    remoteAbout?.alt_text || "Crown Carbon replication specs";
 
   const stats = [
     {
@@ -52,11 +67,11 @@ export function AboutSection({ lang }: AboutSectionProps) {
               </h2>
             </div>
             
-            <p className="text-zinc-650 text-xs sm:text-sm leading-relaxed">
+            <p className="text-zinc-600 text-xs sm:text-sm leading-relaxed">
               {t.desc1}
             </p>
             
-            <p className="text-zinc-650 text-xs sm:text-sm leading-relaxed">
+            <p className="text-zinc-600 text-xs sm:text-sm leading-relaxed">
               {t.desc2}
             </p>
 
@@ -65,10 +80,10 @@ export function AboutSection({ lang }: AboutSectionProps) {
               {stats.map((stat, idx) => (
                 <div 
                   key={idx} 
-                  className="p-3 border border-zinc-150 bg-zinc-50/50 hover:bg-zinc-50 hover:border-zinc-250 transition-all group"
+                  className="p-3 border border-zinc-200 bg-zinc-50/70 hover:bg-zinc-50 hover:border-zinc-300 transition-all group"
                 >
                   <div className="flex items-center gap-2 mb-1">
-                    <div className="p-1 bg-white border border-zinc-200 text-industry-accent group-hover:bg-industry-accent group-hover:text-white transition-all shrink-0">
+                    <div className="p-1 bg-white border border-zinc-200 text-industry-accent group-hover:bg-industry-accent group-hover:text-white group-hover:border-industry-accent transition-all shrink-0">
                       <stat.icon className="h-3.5 w-3.5" />
                     </div>
                     <span className="text-base font-bold text-zinc-900 tracking-tight leading-none">
@@ -93,16 +108,18 @@ export function AboutSection({ lang }: AboutSectionProps) {
               
               <div className="relative w-full h-full overflow-hidden z-10">
                 <Image
-                  src="/assets/carbon_image/carbon3.jpeg"
-                  alt="Crown Carbon replication specs"
+                  src={aboutSrc}
+                  alt={aboutAlt}
                   fill
                   className="object-cover"
-                  sizes="(max-w-720px) 100vw, 35vw"
+                  sizes="(max-width: 768px) 100vw, 35vw"
+                  unoptimized={shouldBypassImageOptimization(aboutSrc)}
+                  onError={() => setImageError(true)}
                 />
               </div>
 
               {/* Lab verification tag */}
-              <div className="absolute -bottom-4 -left-4 bg-zinc-900 border border-zinc-800 text-white py-2.5 px-3.5 flex items-center gap-2.5 shadow-md z-20">
+              <div className="absolute -bottom-4 -left-4 bg-industry-dark border border-zinc-800 text-white py-2.5 px-3.5 flex items-center gap-2.5 shadow-md z-20">
                 <div className="p-1 bg-industry-accent text-white rounded-none">
                   <ShieldCheck className="h-4 w-4" />
                 </div>
