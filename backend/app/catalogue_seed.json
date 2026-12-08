@@ -1,0 +1,54 @@
+[
+  {
+    "id": "carbon-brushes",
+    "category": "carbon-brushes",
+    "image_url": "/product-imgs/carbon_brush.png",
+    "published": true,
+    "position": 1,
+    "name": "Carbon Brush",
+    "description": "Precision-cut brushes engineered for low commutator wear and high conductivity in AC/DC motors and generators.",
+    "specifications": "Grades: EG224, EG251, MC79, SG30\nCurrent Density: 8 - 30 A/cm²\nMax Linear Speed: Up to 85 m/s\nResistivity: 10 - 75 µΩ·m\nEG236 / EG251 · MC79 / MC88 · SG30 / SG50\nLow wear rate under extreme mechanical & thermal loads\nPre-bevelled top angles and custom copper shunts\nTamp-secured copper cables with insulated sleeves\nCalibrated density to prevent spark erosion",
+    "name_hi": "कार्बन ब्रश",
+    "description_hi": "AC/DC मोटरों और जनरेटरों में कम कम्यूटेटर घिसावट और उच्च चालकता के लिए डिज़ाइन किए गए कार्बन ब्रश।",
+    "specifications_hi": "ग्रेड्स: EG224, EG251, MC79, SG30\nकरंट डेंसिटी: 8 - 30 A/cm²\nअधिकतम गति: Up to 85 m/s\nप्रतिरोधकता: 10 - 75 µΩ·m\nEG236 / EG251 · MC79 / MC88 · SG30 / SG50\nअत्यधिक यांत्रिक और तापीय लोड के तहत कम घिसावट\nसटीक बेवलिंग कोण और अनुकूलित कॉपर शंट\nइंसुलेटेड स्लीव्स के साथ मजबूत तांबे के केबल\nस्पार्किंग रोकने के लिए सटीक कैलिब्रेटेड डेंसिटी"
+  },
+  {
+    "id": "brush-holders",
+    "category": "brush-holders",
+    "image_url": "/product-imgs/holder.jpeg",
+    "published": true,
+    "position": 2,
+    "name": "Carbon Brush Holder",
+    "description": "Precision-machined brush holders designed to maintain uniform brush positioning and alignment throughout operations.",
+    "specifications": "Slot Tolerance: +0.02 to +0.08mm\nSpring Pressure: 1.8 N - 3.8 N\nCast Material: Cast Brass / Bronze\nSpring Steel: Stainless Steel SUS301\nSingle Pocket Box · Tandem Spring Pocket · Constant Pressure\nCorrosion-resistant cast brass and bronze alloys\nSandvik stainless steel constant-force springs\nPrecise slot tolerances matching DIN standards\nClass H reinforced insulating washers and bushes",
+    "name_hi": "कार्बन ब्रश होल्डर",
+    "description_hi": "संचालन के दौरान समान ब्रश स्थिति और अलाइनमेंट बनाए रखने के लिए डिज़ाइन किए गए होल्डर्स।",
+    "specifications_hi": "पॉकेट टॉलरेंस: +0.02 to +0.08mm\nस्प्रिंग दबाव: 1.8 N - 3.8 N\nमुख्य धातु: Cast Brass / Bronze\nस्प्रिंग स्टील: Stainless Steel SUS301\nSingle Pocket Box · Tandem Spring Pocket · Constant Pressure\nजंग-प्रतिरोधी कांस्य और पीतल मिश्र धातु\nसैंडविक स्टेनलेस स्टील स्थिर-दबाव स्प्रिंग्स\nDIN मानकों के अनुकूल सटीक पॉकेट स्लॉट आकार\nClass H श्रेणी के मजबूत इंसुलेशन कम्पोनेंट्स"
+  },
+  {
+    "id": "slip-rings",
+    "category": "slip-rings",
+    "image_url": "/product-imgs/slip_ring_unit.png",
+    "published": true,
+    "position": 3,
+    "name": "Slip Ring Units",
+    "description": "High-integrity slip ring assemblies enabling continuous electrical transfer from stationary sources to rotating shafts.",
+    "specifications": "Voltage Range: 24V DC to 11kV AC\nCircuit Poles: 2 to 48 Tracks\nSurface Finish: Mirror Ra < 0.4 µm\nInsulation Class: Class H Insulation\nMolded Assemblies · Machined Shaft · Split Ring\nMirror-polished copper or phosphor bronze tracks\nPhenolic molded cores for high voltage safety\nSplit or solid layouts for quick installation\nVoltages from 24V DC up to 11kV AC",
+    "name_hi": "स्लिप रिंग यूनिट्स",
+    "description_hi": "स्थिर स्रोतों से घूमते हुए शाफ्ट में निरंतर विद्युत प्रवाह प्रदान करने वाली स्लिप रिंग असेंबली।",
+    "specifications_hi": "वोल्टेज रेंज: 24V DC to 11kV AC\nसर्किट पोल: 2 to 48 Tracks\nसतह की फिनिश: Mirror Ra < 0.4 µm\nइंसुलेशन क्लास: Class H Insulation\nMolded Assemblies · Machined Shaft · Split Ring\nपॉलिश किए गए तांबे या फास्फोरस कांस्य ट्रैक\nउच्च वोल्टेज सुरक्षा के लिए मोल्डेड कोर\nआसान स्थापना के लिए स्प्लिट या सॉलिड लेआउट\n24V DC से लेकर 11kV AC तक की वोल्टेज रेंज"
+  },
+  {
+    "id": "springs",
+    "category": "springs",
+    "image_url": "/product-imgs/spring.jpg",
+    "published": true,
+    "position": 4,
+    "name": "Springs",
+    "description": "High-tensile coiled springs engineered to deliver steady pressure, preventing brush bounce and commutator damage.",
+    "specifications": "Material: Stainless Steel SUS301/304\nSpring Pressure: 1.5 N - 15 N (Calibrated)\nFatigue Life: 50,000+ Cycles\nStrip Thickness: 0.1mm - 0.8mm Strip\nConstant Force Scroll · Helical Tension · Cantilever Leaf\nMaintains uniform pressure across full brush wear lifespan\nHigh-grade SUS301 stainless steel spring strips\nPrevents micro-sparking and commutator surface pitting\nCustom force ratings calibrated to holder dimensions",
+    "name_hi": "स्प्रिंग्स",
+    "description_hi": "समान दबाव प्रदान करने और ब्रश बाउंस को रोकने के लिए उच्च-तन्यता स्टेनलेस स्टील स्प्रिंग्स।",
+    "specifications_hi": "सामग्री: Stainless Steel SUS301/304\nस्प्रिंग दबाव: 1.5 N - 15 N (Calibrated)\nसाइकिल लाइफ: 50,000+ Cycles\nपट्टी मोटाई: 0.1mm - 0.8mm Strip\nConstant Force Scroll · Helical Tension · Cantilever Leaf\nब्रश की पूरी घिसावट सीमा में समान दबाव बनाए रखता है\nउच्च श्रेणी SUS301 स्टेनलेस स्टील निर्माण\nमायक्रो-स्पार्किंग और कम्यूटेटर क्षति को रोकता है\nविशिष्ट होल्डर आकारों के लिए कैलिब्रेटेड दबाव रेटिंग"
+  }
+]

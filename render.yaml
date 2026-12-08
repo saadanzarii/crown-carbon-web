@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: crown-carbon-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn --app-dir backend app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SCHEMA
+        value: crown_workshop
+      - key: STORAGE_BACKEND
+        value: s3
+      - key: S3_BUCKET
+        value: crown-photos
+      - key: S3_REGION
+        sync: false
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_PUBLIC_BASE_URL
+        sync: false
+      - key: ADMIN_API_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://crowncarbonbrush.in,https://www.crowncarbonbrush.in
+      - key: CORS_ORIGIN_REGEX
+        value: ""

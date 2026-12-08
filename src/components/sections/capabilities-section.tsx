@@ -38,10 +38,10 @@ export function CapabilitiesSection({ lang }: CapabilitiesSectionProps) {
   ];
 
   return (
-    <section id="infrastructure" className="py-20 bg-zinc-950 text-white relative">
+    <section id="infrastructure" className="py-20 bg-industry-dark text-white relative">
       {/* Blueprint Grid Lines Overlay */}
       <div 
-        className="absolute inset-0 bg-[linear-gradient(to_right,#1f2937_1px,transparent_1px),linear-gradient(to_bottom,#1f2937_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-20 pointer-events-none z-0" 
+        className="absolute inset-0 bg-[linear-gradient(to_right,#27272a_1px,transparent_1px),linear-gradient(to_bottom,#27272a_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-20 pointer-events-none z-0" 
         aria-hidden="true" 
       />
       
@@ -65,21 +65,21 @@ export function CapabilitiesSection({ lang }: CapabilitiesSectionProps) {
           {steps.map((item, idx) => (
             <div 
               key={idx} 
-              className="p-6 bg-zinc-900/60 border border-zinc-850 hover:border-zinc-700 transition-all duration-300 relative group flex flex-col justify-between"
+              className="p-6 bg-industry-gray/80 border border-zinc-800 hover:border-industry-accent/60 transition-all duration-300 relative group flex flex-col justify-between"
             >
               {/* Chevron indicator for steps connecting */}
               {idx < 3 && (
-                <div className="hidden lg:block absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 bg-zinc-950 p-1 border border-zinc-850">
-                  <ChevronRight className="h-3.5 w-3.5 text-zinc-600 group-hover:text-industry-accent transition-colors" />
+                <div className="hidden lg:block absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 bg-industry-dark p-1 border border-zinc-800">
+                  <ChevronRight className="h-3.5 w-3.5 text-zinc-500 group-hover:text-industry-accent transition-colors" />
                 </div>
               )}
 
               <div className="space-y-4">
                 <div className="flex justify-between items-start">
-                  <div className="p-2.5 bg-zinc-950 border border-zinc-800 text-industry-accent rounded-none group-hover:bg-industry-accent group-hover:text-white transition-all">
-                    <item.icon className="h-4.5 w-4.5" />
+                  <div className="p-2.5 bg-industry-dark border border-zinc-800 text-industry-accent rounded-none group-hover:bg-industry-accent group-hover:text-white group-hover:border-industry-accent transition-all">
+                    <item.icon className="h-[18px] w-[18px]" />
                   </div>
-                  <span className="text-2xl font-black text-zinc-800 font-mono leading-none">
+                  <span className="text-2xl font-black text-zinc-700 font-mono leading-none">
                     {item.step}
                   </span>
                 </div>
@@ -87,7 +87,7 @@ export function CapabilitiesSection({ lang }: CapabilitiesSectionProps) {
                 <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-100">
                   {item.title}
                 </h4>
-                <p className="text-[11px] text-zinc-450 leading-relaxed">
+                <p className="text-[11px] text-zinc-400 leading-relaxed">
                   {item.description}
                 </p>
               </div>

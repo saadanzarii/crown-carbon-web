@@ -41,7 +41,7 @@ export function WhyUsSection({ lang }: WhyUsSectionProps) {
   ];
 
   return (
-    <section id="why-us" className="py-20 bg-zinc-900 text-white relative">
+    <section id="why-us" className="py-20 bg-industry-gray text-white relative">
       <div className="absolute top-0 left-0 right-0 h-px bg-zinc-800" />
       <div className="absolute bottom-0 left-0 right-0 h-px bg-zinc-800" />
 
@@ -65,20 +65,20 @@ export function WhyUsSection({ lang }: WhyUsSectionProps) {
           {features.map((feature, index) => (
             <div
               key={index}
-              className="bg-zinc-950/60 border border-zinc-850 p-6 rounded-none transition-all duration-300 hover:border-industry-accent hover:-translate-y-1 hover:bg-zinc-950 hover:shadow-lg group"
+              className="bg-industry-dark/80 border border-zinc-800 p-6 rounded-none transition-all duration-300 hover:border-industry-accent hover:-translate-y-1 hover:bg-industry-dark hover:shadow-lg group"
             >
               {/* Icon Container */}
               <div className="flex justify-center mb-4">
-                <div className="p-2.5 bg-zinc-900 border border-zinc-800 text-zinc-450 rounded-none group-hover:text-industry-accent group-hover:bg-zinc-950 group-hover:border-industry-accent transition-all duration-300">
+                <div className="p-2.5 bg-industry-gray border border-zinc-800 text-zinc-400 rounded-none group-hover:text-industry-accent group-hover:bg-industry-dark group-hover:border-industry-accent transition-all duration-300">
                   <feature.icon className="h-5 w-5" />
                 </div>
               </div>
               
               {/* Text Description */}
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-center text-zinc-150 mb-2 group-hover:text-white leading-tight">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-center text-zinc-100 mb-2 group-hover:text-white leading-tight">
                 {feature.title}
               </h3>
-              <p className="text-[11px] text-zinc-450 leading-relaxed text-center">
+              <p className="text-[11px] text-zinc-400 leading-relaxed text-center">
                 {feature.description}
               </p>
             </div>
