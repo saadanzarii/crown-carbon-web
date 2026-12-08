@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/workshop/api/:path*",
+      "destination": "https://crown-carbon-api.onrender.com/api/:path*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/workshop/api/:path*",
+      "headers": [
+        { "key": "Cache-Control", "value": "private, no-store" },
+        { "key": "x-vercel-enable-rewrite-caching", "value": "0" }
+      ]
+    }
+  ]
+}

@@ -69,11 +69,12 @@ photos in Storage. Render's local filesystem is temporary.
    Storage values. Set S3_PUBLIC_BASE_URL to
    https://PROJECT_REF.supabase.co/storage/v1/object/public/crown-photos.
    Use the generated ADMIN_API_KEY as the owner password.
-4. Verify /api/health and /api/past-orders on the HTTPS Render service. Set
-   NEXT_PUBLIC_API_URL on the existing Vercel project for Preview and
-   Production to the Render service URL. Add the exact Vercel preview/branch
-   origin to CORS_ORIGINS on Render alongside the two existing site origins.
-   Redeploy the Vercel preview after changing its build-time variable.
+4. Verify /api/health and /api/past-orders on the HTTPS Render service. With
+   NEXT_PUBLIC_API_URL unset, Vercel builds use /workshop. The rewrite in
+   vercel.json forwards /workshop/api/* to the Crown Carbon Render service.
+   This works on branch previews and the custom domain. If the service moves,
+   update that destination. A direct NEXT_PUBLIC_API_URL override requires
+   adding the frontend origin to CORS_ORIGINS and rebuilding the frontend.
 5. Sign into /admin on the preview and check a draft brush upload. Past
    orders publish immediately. Use real order data when connected to production.
    The local sample, local database, credentials and uploads are excluded from Git.
