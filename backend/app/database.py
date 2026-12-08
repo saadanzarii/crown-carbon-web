@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from typing import Generator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect
 from sqlalchemy.schema import CreateSchema
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -65,7 +65,7 @@ def create_tables() -> None:
     """Create database tables if they do not exist."""
     with engine.begin() as connection:
         schema = get_settings().database_schema
-        if schema and connection.dialect.name == "postgresql":
+        if schema and connection.dialect.name == "postgresql" and not inspect(connection).has_schema(schema):
             connection.execute(CreateSchema(schema, if_not_exists=True))
         Base.metadata.create_all(bind=connection)
 
