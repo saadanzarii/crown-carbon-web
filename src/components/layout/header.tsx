@@ -28,8 +28,7 @@ export function Header({ lang, setLang }: HeaderProps) {
   );
   return <header className="shop-head"><div className="shop-width">
     <a href="/" className="shop-brand" aria-label="Crown Carbon Brushes">
-      <img src="/final_logo.svg" alt="" width="42" height="42"/>
-      <span>CROWN<small>CARBON BRUSHES</small></span>
+      <img src="/crown-carbon-brushes.png" alt="" width="992" height="216"/>
     </a>
     <nav className="desktop-links" aria-label={hi ? "मुख्य मेनू" : "Main menu"}>{navigation}</nav>
     <div className="shop-actions">
