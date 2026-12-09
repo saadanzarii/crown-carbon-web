@@ -79,8 +79,16 @@ photos in Storage. Render's local filesystem is temporary.
    orders publish immediately. Use real order data when connected to production.
    The local sample, local database, credentials and uploads are excluded from Git.
 6. Merge the tested working branch into the Vercel Production Branch, then
-   track main for subsequent Render deployments. SMTP_USER and SMTP_PASS
-   enable enquiry emails; the API stores enquiries even without SMTP.
+   track main for subsequent Render deployments.
+
+Quote requests are saved before email delivery. On Render Free set
+`QUOTE_MAIL_URL=https://crowncarbonbrush.in/api/quote-mail` and a private
+`QUOTE_MAIL_TOKEN`. In the Vercel Production environment set the same
+`QUOTE_MAIL_TOKEN`, `EMAIL_USER` (the workshop Gmail address), and `EMAIL_PASS`
+(a Google App Password). Redeploy each service after changing its environment.
+The Vercel function sends through Gmail and the database tracks acceptance for
+the customer and workshop separately. To recover one missing customer copy,
+use the authenticated `POST /api/admin/inquiries/{id}/confirmation` endpoint.
 
 Free services have quotas and may sleep or pause during inactivity. Back up
 your order data and photos. See the providers' current Free plan terms.

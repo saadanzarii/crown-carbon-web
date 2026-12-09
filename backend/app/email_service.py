@@ -1,13 +1,17 @@
 from __future__ import annotations
 
-import html
 import logging
 import smtplib
+import ssl
 from email.message import EmailMessage
+
+import httpx
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from .config import Settings
 from .database import SessionLocal
-from .models import Inquiry
+from .models import Inquiry, InquiryEmailReceipt
 
 logger = logging.getLogger(__name__)
 
@@ -16,103 +20,92 @@ def smtp_is_configured(settings: Settings) -> bool:
     return bool(settings.smtp_user.strip() and settings.smtp_pass.strip())
 
 
-def send_inquiry_emails_task(inquiry_id: int, settings: Settings) -> None:
-    """Send company notification and customer auto-reply in the background."""
-    if not smtp_is_configured(settings):
+def mail_is_configured(settings: Settings) -> bool:
+    if settings.quote_mail_url:
+        return settings.quote_mail_url.startswith("https://") and bool(settings.quote_mail_token)
+    return smtp_is_configured(settings)
+
+
+def quote_message(inquiry: Inquiry, recipient: str, settings: Settings) -> EmailMessage:
+    part = inquiry.category.replace("-", " ").capitalize()
+    details = f"Part: {part}\n\n{inquiry.message}"
+    msg = EmailMessage()
+    msg["From"] = settings.smtp_user or settings.company_email
+    if recipient == "customer":
+        msg["To"] = inquiry.email
+        msg["Reply-To"] = settings.company_email
+        msg["Subject"] = f"Your Crown Carbon Brushes quote request #{inquiry.id}"
+        msg.set_content(
+            f"Hello {inquiry.name},\n\nWe received your quote request #{inquiry.id}. "
+            f"Our workshop will review the details and reply with pricing.\n\n"
+            f"Your request\n{details}\n\nYou can reply to this email with any corrections.\n"
+            "Crown Carbon Brushes"
+        )
+    else:
+        msg["To"] = settings.company_email
+        msg["Reply-To"] = inquiry.email
+        msg["Subject"] = f"New Crown Carbon Brushes quote request #{inquiry.id}"
+        msg.set_content(
+            f"Name: {inquiry.name}\nEmail: {inquiry.email}\n"
+            f"Phone: {inquiry.phone or 'Not provided'}\nCompany: {inquiry.company or 'Not provided'}\n\n{details}"
+        )
+    return msg
+
+
+def send_message(msg: EmailMessage, settings: Settings) -> None:
+    if settings.quote_mail_url:
+        if not mail_is_configured(settings):
+            raise ValueError("Incomplete HTTPS mail configuration")
+        res = httpx.post(
+            settings.quote_mail_url, timeout=35, follow_redirects=False,
+            headers={"Authorization": f"Bearer {settings.quote_mail_token}"},
+            json={"to": str(msg["To"]), "replyTo": str(msg["Reply-To"]),
+                  "subject": str(msg["Subject"]), "text": msg.get_content()},
+        )
+        res.raise_for_status()
+        if res.json().get("accepted") is not True:
+            raise ValueError("Mail relay did not acknowledge the message")
         return
 
-    db = SessionLocal()
+    with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=15) as server:
+        server.starttls(context=ssl.create_default_context())
+        server.login(settings.smtp_user, settings.smtp_pass)
+        server.send_message(msg)
+
+
+class QuoteMailError(Exception):
+    pass
+
+
+def deliver_quote_email(db: Session, inquiry_id: int, recipient: str, settings: Settings) -> str:
+    # Serialize sends for one quote, including an admin retry during a background send.
+    inquiry = db.scalar(select(Inquiry).where(Inquiry.id == inquiry_id).with_for_update())
+    if inquiry is None:
+        return "missing"
+    if inquiry.email_sent or db.get(InquiryEmailReceipt, (inquiry_id, recipient)):
+        return "already_sent"
     try:
-        inquiry = db.query(Inquiry).filter(Inquiry.id == inquiry_id).first()
-        if inquiry is None:
-            return
-
-        escaped_name = html.escape(inquiry.name)
-        escaped_company = html.escape(inquiry.company or "Not provided")
-        escaped_email = html.escape(inquiry.email)
-        escaped_phone = html.escape(inquiry.phone or "Not provided")
-        escaped_category = html.escape(inquiry.category)
-        escaped_message = html.escape(inquiry.message).replace("\n", "<br>")
-
-        company_msg = EmailMessage()
-        company_msg["Subject"] = f"New Technical Inquiry ({inquiry.category}) from {inquiry.name}"
-        company_msg["From"] = settings.smtp_user
-        company_msg["To"] = settings.company_email
-        company_msg["Reply-To"] = inquiry.email
-        company_msg.set_content(
-            f"New Contact Form Submission\n\n"
-            f"Name: {inquiry.name}\n"
-            f"Company: {inquiry.company or 'Not provided'}\n"
-            f"Email: {inquiry.email}\n"
-            f"Phone: {inquiry.phone or 'Not provided'}\n"
-            f"Category: {inquiry.category}\n\n"
-            f"Message:\n{inquiry.message}\n"
-        )
-        company_msg.add_alternative(
-            f"""
-            <h2>New Technical Inquiry</h2>
-            <p><strong>Name:</strong> {escaped_name}</p>
-            <p><strong>Company:</strong> {escaped_company}</p>
-            <p><strong>Email:</strong> {escaped_email}</p>
-            <p><strong>Phone:</strong> {escaped_phone}</p>
-            <p><strong>Category:</strong> {escaped_category}</p>
-            <p><strong>Message:</strong></p>
-            <p>{escaped_message}</p>
-            """,
-            subtype="html",
-        )
-
-        customer_msg = EmailMessage()
-        customer_msg["Subject"] = "Thank you for contacting Crown Carbon Brush"
-        customer_msg["From"] = settings.smtp_user
-        customer_msg["To"] = inquiry.email
-        customer_msg.set_content(
-            f"Dear {inquiry.name},\n\n"
-            f"Thank you for contacting Crown Carbon Brush. We have received your inquiry "
-            f"(Reference #{inquiry.id}) and will get back to you within 24 business hours.\n\n"
-            f"Best regards,\nCrown Carbon Brush Team\n"
-            f"Malad West, Mumbai, 400095, India"
-        )
-        customer_msg.add_alternative(
-            f"""
-            <h2>Thank you for your inquiry</h2>
-            <p>Dear {escaped_name},</p>
-            <p>Thank you for contacting Crown Carbon Brush. We have received your inquiry
-            (Reference <strong>#{inquiry.id}</strong>) and will get back to you within 24 business hours.</p>
-            <p><strong>Your message:</strong></p>
-            <p>{escaped_message}</p>
-            <br>
-            <p>Best regards,<br>Crown Carbon Brush Team</p>
-            <hr>
-            <p style="color: #666; font-size: 12px;">
-              Crown Carbon Brush<br>
-              Malad West, Mumbai, 400095, India<br>
-              Phone: +91 7400202234 | +91 9224245981
-            </p>
-            """,
-            subtype="html",
-        )
-
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=15) as server:
-            server.ehlo()
-            server.starttls()
-            server.ehlo()
-            server.login(settings.smtp_user, settings.smtp_pass)
-            server.send_message(company_msg)
-            server.send_message(customer_msg)
-
-        inquiry.email_sent = True
-        inquiry.email_error = None
+        send_message(quote_message(inquiry, recipient, settings), settings)
+    except Exception as exc:
+        inquiry.email_error = f"{recipient.capitalize()} email failed ({type(exc).__name__})"
         db.commit()
-    except Exception as exc:  # noqa: BLE001
-        logger.exception("Failed to send inquiry notification email for inquiry_id=%s", inquiry_id)
-        try:
-            inquiry = db.query(Inquiry).filter(Inquiry.id == inquiry_id).first()
-            if inquiry is not None:
-                inquiry.email_sent = False
-                inquiry.email_error = str(exc)[:480]
-                db.commit()
-        except Exception:  # noqa: BLE001
-            db.rollback()
-    finally:
-        db.close()
+        raise QuoteMailError(inquiry_id) from exc
+
+    db.add(InquiryEmailReceipt(inquiry_id=inquiry_id, recipient=recipient))
+    other = "workshop" if recipient == "customer" else "customer"
+    inquiry.email_sent = db.get(InquiryEmailReceipt, (inquiry_id, other)) is not None
+    if inquiry.email_sent:
+        inquiry.email_error = None
+    elif not (inquiry.email_error or "").startswith(f"{other.capitalize()} email failed"):
+        inquiry.email_error = f"{other.capitalize()} email pending"
+    db.commit()
+    return "sent"
+
+
+def send_inquiry_emails_task(inquiry_id: int, settings: Settings) -> None:
+    for recipient in ("customer", "workshop"):
+        with SessionLocal() as db:
+            try:
+                deliver_quote_email(db, inquiry_id, recipient, settings)
+            except QuoteMailError:
+                logger.warning("Failed to send %s email for inquiry %s", recipient, inquiry_id)

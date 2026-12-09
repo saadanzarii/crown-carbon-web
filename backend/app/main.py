@@ -14,7 +14,7 @@ from .past_orders import past_orders_router
 from .catalogue import catalogue_router, seed_products
 from .config import Settings, get_settings
 from .database import SessionLocal, create_tables, get_db
-from .email_service import send_inquiry_emails_task, smtp_is_configured
+from .email_service import QuoteMailError, deliver_quote_email, mail_is_configured, send_inquiry_emails_task, smtp_is_configured
 from .models import Inquiry, MediaAsset
 from .schemas import ALLOWED_SECTIONS, InquiryCreate, InquiryOut, InquiryResponse, MediaAssetOut
 from .seed import seed_default_media
@@ -94,6 +94,7 @@ def create_app() -> FastAPI:
             "status": "ok",
             "storage_backend": settings.storage_backend,
             "smtp_configured": smtp_is_configured(settings),
+            "email_configured": mail_is_configured(settings),
         }
 
     @application.get("/api/media", response_model=List[MediaAssetOut])
@@ -212,7 +213,7 @@ def create_app() -> FastAPI:
         background_tasks: BackgroundTasks,
         db: Session = Depends(get_db),
     ) -> InquiryResponse:
-        smtp_ready = smtp_is_configured(settings)
+        email_ready = mail_is_configured(settings)
         inquiry = Inquiry(
             name=payload.name,
             company=payload.company,
@@ -221,21 +222,33 @@ def create_app() -> FastAPI:
             category=payload.category,
             message=payload.message,
             email_sent=False,
-            email_error=None if smtp_ready else "SMTP not configured; saved to database",
+            email_error=None if email_ready else "Email sender not configured; saved to database",
         )
         db.add(inquiry)
         db.commit()
         db.refresh(inquiry)
 
-        if smtp_ready:
+        if email_ready:
             background_tasks.add_task(send_inquiry_emails_task, inquiry.id, settings)
 
         return InquiryResponse(
             id=inquiry.id,
             status="received",
             message="Inquiry received successfully.",
-            email_queued=smtp_ready,
+            email_queued=email_ready,
         )
+
+    @application.post("/api/admin/inquiries/{inquiry_id}/confirmation", dependencies=[Depends(require_admin_key)])
+    def send_missing_confirmation(inquiry_id: int, db: Session = Depends(get_db)) -> dict:
+        if not mail_is_configured(settings):
+            raise HTTPException(503, "Quote email sender is not configured.")
+        try:
+            result = deliver_quote_email(db, inquiry_id, "customer", settings)
+        except QuoteMailError as exc:
+            raise HTTPException(502, "The sender did not confirm acceptance.") from exc
+        if result == "missing":
+            raise HTTPException(404, "Quote request not found.")
+        return {"id": inquiry_id, "status": result}
 
     @application.get(
         "/api/inquiries",

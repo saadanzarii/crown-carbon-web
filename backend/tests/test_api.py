@@ -6,6 +6,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -219,6 +220,31 @@ class BackendApiTests(unittest.TestCase):
         rows = json.loads(auth_body)
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["email"], "buyer@example.com")
+
+    def test_saved_quote_confirmation_can_be_recovered_once(self):
+        from app.config import get_settings
+
+        settings = get_settings()
+        headers = {"X-Admin-Key": "test-admin-secret"}
+        _, _, data = self.request("POST", "/api/inquiries", json_body={
+            "name": "Test Buyer", "email": "buyer@example.com",
+            "message": "Please quote 200 EG224 brushes.", "category": "carbon-brushes",
+        })
+        path = f"/api/admin/inquiries/{json.loads(data)['id']}/confirmation"
+        with patch.object(settings, "quote_mail_url", "https://example.test/mail"), \
+             patch.object(settings, "quote_mail_token", "test-token"), \
+             patch("app.email_service.send_message") as mail:
+            self.assertEqual(self.request("POST", path)[0], 401)
+            mail.side_effect = RuntimeError("Sender unavailable")
+            self.assertEqual(self.request("POST", path, headers=headers)[0], 502)
+            mail.side_effect = None
+            self.assertEqual(json.loads(self.request("POST", path, headers=headers)[2])["status"], "sent")
+            self.assertEqual(json.loads(self.request("POST", path, headers=headers)[2])["status"], "already_sent")
+            self.assertEqual(mail.call_count, 2)
+            message = mail.call_args.args[0]
+            self.assertEqual(message["To"], "buyer@example.com")
+            self.assertIn("Please quote 200 EG224 brushes.", message.get_content())
+            self.assertIn("Part: Carbon brushes", message.get_content())
 
     def test_structured_order_publishing(self):
         from uuid import uuid4

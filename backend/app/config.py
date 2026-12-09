@@ -47,6 +47,8 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_pass: str = ""
     company_email: str = "crowncarbonbrush@gmail.com"
+    quote_mail_url: str = ""
+    quote_mail_token: str = ""
 
     @property
     def cors_origin_list(self) -> List[str]:

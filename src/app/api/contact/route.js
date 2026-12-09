@@ -36,7 +36,7 @@ export async function POST(request) {
     }
 
     // Optional server-side forward to FastAPI if BACKEND_URL is set
-    const backendUrl = process.env.BACKEND_URL?.trim().replace(/\/$/, "");
+    const backendUrl = (process.env.BACKEND_URL || (process.env.VERCEL === "1" ? "https://crown-carbon-api.onrender.com" : "")).trim().replace(/\/$/, "");
     if (backendUrl) {
       const forwardRes = await fetch(`${backendUrl}/api/inquiries`, {
         method: "POST",

@@ -56,6 +56,14 @@ class Inquiry(Base):
     created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
 
 
+class InquiryEmailReceipt(Base):
+    __tablename__ = "inquiry_email_receipts"
+
+    inquiry_id = Column(Integer, ForeignKey("inquiries.id", ondelete="CASCADE"), primary_key=True)
+    recipient = Column(String(16), primary_key=True)
+    accepted_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
 class Product(Base):
     __tablename__ = "catalogue_products"
 
