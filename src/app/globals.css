@@ -426,3 +426,31 @@
 @media(min-width:701px) {
   .brush-detail>.brush-listing {grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;}
 }
+
+.cookie-notice {position:fixed;z-index:30;bottom:14px;left:14px;width:min(360px,calc(100% - 28px));padding:16px 18px;background:#fffdf8;color:#1d2525;border:1px solid #c3c7bd;border-top:3px solid #a34b28;border-radius:4px;box-shadow:0 4px 20px #1d25251c;line-height:1.45;font-size:14px;}
+.cookie-notice h2 {font-size:16px;font-weight:700;}
+.cookie-notice p {margin:5px 0;}
+.cookie-notice a,.privacy-page a,.lead-entry a {text-decoration:underline;}
+.footer-links .cookie-notice a {display:inline;min-height:0;}
+.cookie-notice>div {display:flex;gap:8px;margin-top:10px;}
+.cookie-notice button {flex:1;min-height:40px;border:1px solid #555e59;border-radius:3px;font-weight:600;}
+.cookie-notice button:hover,.cookie-notice button:focus-visible {background:#f2eee7;}
+.privacy-page {max-width:640px;margin:auto;padding:48px 20px;line-height:1.6;}
+.privacy-page h1 {margin:24px 0;font-size:2rem;font-weight:700;}
+.privacy-page h2,.quote-leads h3 {margin:14px 0 4px;font-weight:650;}
+.privacy-page p {margin:8px 0;}
+.privacy-page>button {text-decoration:underline;}
+.quote-leads {margin-block:1.5rem;border-top:1px solid #ccd1cd;padding-top:.8rem;}
+.quote-leads summary {cursor:pointer;font-weight:700;}
+.quote-leads .lead-totals ul {display:flex;gap:.8rem;flex-wrap:wrap;margin:.5rem 0 1rem;}
+.quote-leads .lead-totals li {padding:0;border:0;display:block;}
+.quote-leads .lead-entry {padding:1rem 0;border-bottom:1px solid #d4d7d2;overflow-wrap:anywhere;}
+.quote-leads .lead-entry h3 {margin:.25rem 0;}
+.lead-message {white-space:pre-wrap;margin:.4rem 0;}
+.brush-quote-guide {max-width:44rem;margin:auto;padding:clamp(2rem,6vw,4.5rem) 1.2rem;}
+.brush-quote-guide h1 {font-size:clamp(2rem,4vw,3.25rem);font-weight:700;line-height:1.08;margin:1.25rem 0;}
+.brush-quote-guide p {line-height:1.55;}
+.brush-quote-guide ol {list-style:decimal;padding-left:1.3rem;margin:1.6rem 0;}
+.brush-quote-guide li {margin:1rem 0;padding-left:.35rem;}
+.brush-quote-guide h2 {font-size:1.18rem;font-weight:650;}
+.quote-guide-link {display:inline-block;text-decoration:underline;text-underline-offset:3px;}

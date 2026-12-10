@@ -221,6 +221,39 @@ class BackendApiTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["email"], "buyer@example.com")
 
+    def test_private_lead_sources_require_an_affirmative_choice(self):
+        quote = {"name": "Test Buyer", "email": "buyer@example.com", "message": "Please quote 200 EG224 brushes."}
+        source = {"source": "google_business_profile", "consent": True, "notice_version": "v1"}
+        admin = {"X-Admin-Key": "test-admin-secret"}
+        for invalid in ({**source, "consent": False}, {**source, "source": "https://example.com/buyer"},
+                        {**source, "notice_version": "unknown"}, {**source, "tracking_id": "abc"}):
+            with self.subTest(invalid=invalid):
+                self.assertEqual(self.request("POST", "/api/inquiries", json_body={**quote, "attribution": invalid})[0], 422)
+
+        for _ in range(10):
+            self.assertEqual(self.request("POST", "/api/inquiries", json_body=quote)[0], 201)
+        status, _, body = self.request("POST", "/api/inquiries", json_body={**quote, "attribution": source})
+        self.assertEqual(status, 201)
+        self.assertNotIn("source", json.loads(body))
+        self.assertEqual(self.request("GET", "/api/admin/leads")[0], 401)
+
+        status, headers, data = self.request("GET", "/api/admin/leads", headers=admin)
+        self.assertEqual(status, 200)
+        self.assertIn("no-store", headers["cache-control"])
+        page = json.loads(data)
+        self.assertTrue(page["has_next"])
+        self.assertEqual(len(page["items"]), 10)
+        self.assertEqual(page["items"][0]["source"], "google_business_profile")
+        self.assertEqual({row["source"]: row["count"] for row in page["last_30_days"]},
+                         {None: 10, "google_business_profile": 1})
+        last = json.loads(self.request("GET", "/api/admin/leads", headers=admin, query_string=b"page=2")[2])
+        self.assertEqual(len(last["items"]), 1)
+        self.assertIsNone(last["items"][0]["source"])
+        self.assertFalse(last["has_next"])
+        filtered = json.loads(self.request("GET", "/api/admin/leads", headers=admin,
+                                           query_string=b"source=google_business_profile")[2])
+        self.assertEqual([row["id"] for row in filtered["items"]], [json.loads(body)["id"]])
+
     def test_saved_quote_confirmation_can_be_recovered_once(self):
         from app.config import get_settings
 

@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { leadSources } from "@/lib/lead-source";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -41,7 +42,7 @@ export async function POST(request) {
       const forwardRes = await fetch(`${backendUrl}/api/inquiries`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, company, email, phone, category, message }),
+        body: JSON.stringify({ name, company, email, phone, category, message, attribution: body.attribution }),
       });
       const forwardBody = await forwardRes.json().catch(() => ({}));
       return Response.json(forwardBody, { status: forwardRes.status });
@@ -73,6 +74,11 @@ export async function POST(request) {
     const safePhone = escapeHtml(phone || "Not provided");
     const safeMessage = escapeHtml(message).replace(/\n/g, "<br>");
 
+    const attribution = body.attribution;
+    const sourceLabel = attribution?.consent === true && attribution.notice_version === "v1"
+      && typeof attribution.source === "string" && Object.hasOwn(leadSources, attribution.source)
+      ? leadSources[attribution.source] : null;
+
     const companyMailOptions = {
       from: process.env.EMAIL_USER,
       to: "crowncarbonbrush@gmail.com",
@@ -84,6 +90,7 @@ export async function POST(request) {
         <p><strong>Company:</strong> ${safeCompany}</p>
         <p><strong>Email:</strong> ${safeEmail}</p>
         <p><strong>Phone:</strong> ${safePhone}</p>
+        ${sourceLabel ? "<p><strong>Enquiry source:</strong> " + sourceLabel + "</p>" : ""}
         <p><strong>Message:</strong></p>
         <p>${safeMessage}</p>
       `,

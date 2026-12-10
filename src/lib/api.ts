@@ -1,3 +1,5 @@
+import { quoteAttribution } from "./lead-source";
+
 export interface MediaAsset {
   id: number;
   section: "product" | "hero" | "about" | string;
@@ -122,13 +124,14 @@ function extractErrorMessage(body: Record<string, unknown>): string | undefined 
 export async function submitInquiry(payload: InquiryPayload): Promise<InquiryResult> {
   const explicitBase = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/$/, "");
   const inferredBase = getApiBaseUrl();
+  const attribution = quoteAttribution();
 
   if (inferredBase) {
     try {
       const response = await fetch(`${inferredBase}/api/inquiries`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({...payload, attribution}),
       });
       const body = await parseJsonSafe(response);
       if (response.ok) {
@@ -168,6 +171,7 @@ export async function submitInquiry(payload: InquiryPayload): Promise<InquiryRes
         phone: payload.phone,
         category: payload.category,
         message: formattedMessage,
+        attribution,
       }),
     });
     const body = await parseJsonSafe(response);

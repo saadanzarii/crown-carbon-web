@@ -2,22 +2,24 @@ from __future__ import annotations
 
 import hmac
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import List, Optional
 
-from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, Query, UploadFile, status
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, Query, Response, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from .past_orders import past_orders_router
-from .pagination import PageNumber, PAGE_SIZE
+from .pagination import PageNumber, PAGE_SIZE, page_rows
 from .catalogue import catalogue_router, seed_products
 from .config import Settings, get_settings
 from .database import SessionLocal, create_tables, get_db
 from .email_service import QuoteMailError, deliver_quote_email, mail_is_configured, send_inquiry_emails_task, smtp_is_configured
-from .models import Inquiry, MediaAsset
-from .schemas import ALLOWED_SECTIONS, InquiryCreate, InquiryOut, InquiryResponse, MediaAssetOut
+from .models import Inquiry, InquirySource, MediaAsset
+from .schemas import ALLOWED_SECTIONS, InquiryCreate, InquiryOut, InquiryResponse, LeadSource, MediaAssetOut
 from .seed import seed_default_media
 from .storage import delete_stored_file, resolve_public_url, save_upload
 
@@ -231,6 +233,10 @@ def create_app() -> FastAPI:
             email_error=None if email_ready else "Email sender not configured; saved to database",
         )
         db.add(inquiry)
+        if payload.attribution:
+            db.flush()
+            db.add(InquirySource(inquiry_id=inquiry.id, source=payload.attribution.source,
+                                 notice_version=payload.attribution.notice_version))
         db.commit()
         db.refresh(inquiry)
 
@@ -255,6 +261,30 @@ def create_app() -> FastAPI:
         if result == "missing":
             raise HTTPException(404, "Quote request not found.")
         return {"id": inquiry_id, "status": result}
+
+    @application.get("/api/admin/leads", dependencies=[Depends(require_admin_key)])
+    def quote_leads(response: Response, page: PageNumber = 1, source: Optional[LeadSource] = None,
+                    db: Session = Depends(get_db)):
+        response.headers["Cache-Control"] = "private, no-store"
+        query = db.query(Inquiry, InquirySource.source).outerjoin(InquirySource)
+        if source:
+            query = query.filter(InquirySource.source == source)
+        rows, has_next = page_rows(query.order_by(Inquiry.created_at.desc(), Inquiry.id.desc()), page)
+        items = []
+        for inquiry, channel in rows:
+            created = inquiry.created_at
+            items.append(dict(id=inquiry.id, name=inquiry.name, company=inquiry.company,
+                              email=inquiry.email, phone=inquiry.phone, message=inquiry.message,
+                              category=inquiry.category, source=channel,
+                              created_at=created if created.tzinfo else created.replace(tzinfo=timezone.utc)))
+        result = {"items": items, "has_next": has_next}
+        if page == 1:
+            since = datetime.now(timezone.utc) - timedelta(days=30)
+            counts = (db.query(InquirySource.source, func.count(Inquiry.id)).select_from(Inquiry)
+                      .outerjoin(InquirySource).filter(Inquiry.created_at >= since)
+                      .group_by(InquirySource.source).order_by(func.count(Inquiry.id).desc()).all())
+            result["last_30_days"] = [{"source": channel, "count": count} for channel, count in counts]
+        return result
 
     @application.get(
         "/api/inquiries",

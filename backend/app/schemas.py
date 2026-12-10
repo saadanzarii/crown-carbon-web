@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
@@ -33,7 +33,20 @@ class MediaAssetOut(BaseModel):
     updated_at: datetime
 
 
+LeadSource = Literal["google", "google_business_profile", "other_search", "linkedin", "indiamart",
+                     "tradeindia", "whatsapp", "email", "referral", "direct_unknown"]
+
+
+class QuoteAttribution(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    source: LeadSource
+    consent: Literal[True]
+    notice_version: Literal["v1"]
+
+
 class InquiryCreate(BaseModel):
+    attribution: Optional[QuoteAttribution] = None
     name: str = Field(..., min_length=1, max_length=120)
     company: Optional[str] = Field(default=None, max_length=160)
     email: EmailStr

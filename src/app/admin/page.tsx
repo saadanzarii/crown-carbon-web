@@ -1,6 +1,7 @@
 "use client";
 import { Eye, EyeOff } from "lucide-react";
 import { readBrushGrades, setBrushGrades } from "@/lib/brush-grades";
+import { QuoteLeads } from "./quote-leads";
 import { DeliveryEditor } from "./delivery-editor";
 import { FormEvent, useState } from "react";
 import { PageControls } from "@/components/ui/page-controls";
@@ -91,6 +92,7 @@ export default function Admin() {
         <button disabled={busy} onClick={()=>load(page)}>Refresh list</button><button disabled={busy} onClick={()=>{setRows(null);setKey("");setShowPassword(false);setNotice("");}}>Sign out</button></div>
       <ul>{rows.map(row=><li key={row.id}><div><strong>{row.name}</strong><small>{row.published ? "Published" : "Draft"}</small></div><button disabled={busy} onClick={()=>edit(row)}>Edit<span className="sr-only"> {row.name}</span></button></li>)}</ul>
       <PageControls page={page} hasNext={hasNext} busy={busy} onPage={load}/>
+      <QuoteLeads adminKey={key}/>
       <DeliveryEditor adminKey={key}/>
     </>}
   </main>;

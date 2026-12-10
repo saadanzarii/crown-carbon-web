@@ -1,5 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 
+import { CookieChoice } from "./cookie-choice";
+
 export function Footer({lang}: {lang:"en"|"hi"}) {
   const hi = lang === "hi";
   return <footer className="crown-footer"><div className="shop-width">
@@ -9,6 +11,8 @@ export function Footer({lang}: {lang:"en"|"hi"}) {
     <div className="footer-links">
       <a href="/#products">{hi?"ब्रश सूची":"Brush catalogue"}</a>
       <a href="/past-orders">{hi?"पिछले ऑर्डर":"Past orders"}</a>
+      <a href="/privacy">{hi?"गोपनीयता":"Privacy"}</a>
+      <CookieChoice lang={lang}/>
       <a href="mailto:crowncarbonbrush@gmail.com">crowncarbonbrush@gmail.com <ArrowUpRight size={15}/></a>
     </div>
   </div></footer>;

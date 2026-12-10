@@ -156,6 +156,7 @@ export function ContactSection({ lang, prefill }: ContactSectionProps) {
     <input id={id} name={id} type={id==="phone"?"tel":id==="email"?"email":"text"} autoComplete={["name","email","tel","organization"][i]} required={i<2} value={formData[id]} onChange={handleChange}/></label>)}</div>
     <label>{hi?"पार्ट":"Part"}<select id="category" value={formData.category} onChange={handleChange}>{Object.entries(categories).map(([id,names])=><option key={id} value={id}>{names[hi?1:0]}</option>)}</select></label>
     <label>{hi?"आपको क्या चाहिए?":"What do you need?"}<textarea id="message" rows={3} required minLength={5} placeholder={hi?"पार्ट, साइज़ और मात्रा":"Part, size and quantity"} value={formData.message} onChange={handleChange}/></label>
+    <small>{hi ? "हम आपकी जानकारी का उपयोग इस कोटेशन के लिए करेंगे।" : "We’ll use your details to respond to this quote request."} <a href="/privacy">{hi ? "गोपनीयता" : "Privacy details"}</a></small>
     {submitStatus && <p role="status">{submitStatus.message}</p>}
     <button disabled={isSubmitting} className="shop-primary">{isSubmitting?t.formSubmitting:hi?"पूछताछ भेजें":"Send enquiry"}<ArrowUpRight size={18}/></button>
     </form></div></section>;

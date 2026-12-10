@@ -56,6 +56,14 @@ class Inquiry(Base):
     created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
 
 
+class InquirySource(Base):
+    __tablename__ = "inquiry_sources"
+
+    inquiry_id = Column(Integer, ForeignKey("inquiries.id", ondelete="CASCADE"), primary_key=True)
+    source = Column(String(32), nullable=False, index=True)
+    notice_version = Column(String(8), nullable=False)
+
+
 class InquiryEmailReceipt(Base):
     __tablename__ = "inquiry_email_receipts"
 
