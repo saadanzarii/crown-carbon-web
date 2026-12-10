@@ -1,20 +1,15 @@
 "use client";
-import { useState } from "react";
 import { categories } from "@/lib/catalogue";
 import { dispatchDate, PastOrder } from "@/lib/past-orders";
 
-export function DeliverySection({ orders, lang }: { orders: PastOrder[]; lang: "en" | "hi" }) {
+type Props = { orders: PastOrder[]; lang: "en" | "hi"; category: string; onCategory: (category: string) => void };
+export function DeliverySection({ orders, lang, category, onCategory }: Props) {
   const hi = lang === "hi";
-  const [expanded, setExpanded] = useState(false);
-  const [category, setCategory] = useState("");
-  const choices = Object.entries(categories).filter(([key])=>orders.some(order=>order.category===key));
-  const deliveries = category ? orders.filter(order=>order.category===category) : orders;
-  const visible = expanded ? deliveries : deliveries.slice(0, 3);
   return <section id="past-orders" className="order-sheet shop-width">
     <h1>{hi ? "पिछले ऑर्डर" : "Past orders"}</h1>
-    {choices.length>1 && <label>{hi?"श्रेणी":"Category"} <select value={category} onChange={e=>{setCategory(e.target.value);setExpanded(false);}}>
-      <option value="">{hi?"सभी":"All categories"}</option>{choices.map(([id,label])=><option key={id} value={id}>{label[hi?1:0]}</option>)}</select></label>}
-    {visible.map(batch => {
+    <label>{hi?"श्रेणी":"Category"} <select value={category} onChange={e=>onCategory(e.target.value)}>
+      <option value="">{hi?"सभी":"All categories"}</option>{Object.entries(categories).map(([id,label])=><option key={id} value={id}>{label[hi?1:0]}</option>)}</select></label>
+    {orders.map(batch => {
       const isPreview = batch.is_sample;
       const title = isPreview ? (hi ? "कार्बन ब्रश" : "Carbon brushes") : batch.title;
       return <figure className="order-entry" key={batch.id}>
@@ -32,9 +27,6 @@ export function DeliverySection({ orders, lang }: { orders: PastOrder[]; lang: "
         </figcaption>
       </figure>;
     })}
-    {!deliveries.length && <p className="dispatch-empty"><a href="/#contact">{hi ? "बैच की जानकारी के लिए संपर्क करें" : "Ask the workshop about a previous batch"}</a></p>}
-    {deliveries.length > 3 && <button className="shop-secondary" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-      {expanded ? (hi ? "कम देखें" : "Show fewer") : (hi ? "सभी ऑर्डर देखें" : "View all orders")}
-    </button>}
+    {!orders.length && <p className="dispatch-empty"><a href="/#contact">{hi ? "बैच की जानकारी के लिए संपर्क करें" : "Ask the workshop about a previous batch"}</a></p>}
   </section>;
 }

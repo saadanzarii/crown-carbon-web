@@ -1,49 +1,38 @@
-"use client";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Home from "./home";
+import { cataloguePath } from "@/lib/catalogue";
+import { publishedBrushes, siteUrl } from "@/lib/public-catalogue";
 
-import { useEffect, useState } from "react";
-import { useSiteMedia } from "@/lib/use-site-media";
-import { SampleSection } from "@/components/sections/sample-section";
-import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
-import {
-  ContactSection,
-  EnquiryPrefill,
-} from "@/components/sections/contact-section";
-import { HeroSection } from "@/components/sections/hero-section";
-import { ProductsSection } from "@/components/sections/products-section";
+type Props = {searchParams: Promise<{page?: string | string[]}>};
+function pageNumber(value: string | string[] | undefined) {
+  if (value === undefined) return 1;
+  if (typeof value !== "string" || !/^[1-9]\d{0,6}$/.test(value) || Number(value) > 1_000_000) notFound();
+  return Number(value);
+}
+const title = "Industrial Carbon Brush Manufacturer in Mumbai | Crown Carbon Brushes";
+const description = "Standard and custom carbon brushes for industrial motors and generators. Share a grade, size or sample with our Mumbai workshop for a quote. We supply across India.";
 
+export async function generateMetadata({searchParams}: Props): Promise<Metadata> {
+  const page = pageNumber((await searchParams).page);
+  const pageTitle = page === 1 ? title : `Industrial Carbon Brush Catalogue · Page ${page} | Crown Carbon Brushes`;
+  return {title:pageTitle, description, alternates:{canonical:cataloguePath(page)},
+    openGraph:{title:pageTitle,description,url:cataloguePath(page),images:["/og-image.png"]},
+    twitter:{card:"summary_large_image",title:pageTitle,description,images:["/og-image.png"]}};
+}
 
-export default function Home() {
-  const [lang, setLang] = useState<"en" | "hi">("en");
-  const media = useSiteMedia();
-  const [enquiryPrefill, setEnquiryPrefill] = useState<EnquiryPrefill | null>(
-    null
-  );
+const workshop = {
+  "@context":"https://schema.org", "@type":"LocalBusiness", "@id":siteUrl + "/#workshop",
+  name:"Crown Carbon Brushes", url:siteUrl, telephone:"+917400202234",
+  email:"crowncarbonbrush@gmail.com", image:siteUrl + "/og-image.png",
+  address:{"@type":"PostalAddress",streetAddress:"Malad West",addressLocality:"Mumbai",addressRegion:"Maharashtra",postalCode:"400095",addressCountry:"IN"},
+  areaServed:"India",
+};
 
-  useEffect(() => {
-    if(window.location.hash === "#past-orders") window.location.replace("/past-orders");
-  }, []);
-  const handleEnquire = (category: string, message: string) => {
-    setEnquiryPrefill({
-      category,
-      message,
-      timestamp: Date.now(),
-    });
-  };
-
-  return (
-    <div lang={lang} className="shop foundry flex flex-col min-h-screen">
-      <Header lang={lang} setLang={setLang} />
-      <main className="flex-1">
-        <HeroSection lang={lang} media={media} />
-        <ProductsSection
-          lang={lang}
-          onEnquire={handleEnquire}
-        />
-        <SampleSection lang={lang}/>
-        <ContactSection lang={lang} prefill={enquiryPrefill} />
-      </main>
-      <Footer lang={lang} />
-    </div>
-  );
+export default async function Page({searchParams}: Props) {
+  const page = pageNumber((await searchParams).page);
+  const catalogue = await publishedBrushes(page).catch(() => null);
+  if (catalogue && !catalogue.items.length && page > 1) notFound();
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(workshop)}}/>
+    <Home page={page} catalogue={catalogue}/></>;
 }

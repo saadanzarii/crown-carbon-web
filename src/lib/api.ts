@@ -77,7 +77,7 @@ export async function fetchSiteMedia(signal?: AbortSignal): Promise<MediaAsset[]
   signal?.addEventListener("abort", onParentAbort);
 
   try {
-    const response = await fetch(`${baseUrl}/api/media`, {
+    const response = await fetch(`${baseUrl}/api/media?section=hero&slot_key=hero-1`, {
       method: "GET",
       signal: controller.signal,
       cache: "no-store",

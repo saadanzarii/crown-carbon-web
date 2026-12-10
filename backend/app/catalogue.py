@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .config import get_settings
 from .database import get_db
+from .pagination import PageNumber, page_result, page_rows
 from .models import MediaAsset, Product
 from .schemas import ALLOWED_CATEGORIES
 from .storage import save_upload, delete_stored_file, resolve_public_url
@@ -50,14 +51,14 @@ def seed_products(db):
             raise
 
 
-def products(db, public):
-    query = db.query(Product)
-    if public:
-        query = query.filter(Product.published.is_(True))
+def serialize_products(db, rows):
     settings = get_settings()
-    media = {a.slot_key: a for a in db.query(MediaAsset).filter_by(section="product")}
+    legacy_ids = [row.id for row in rows if not row.image_key]
+    media = {a.slot_key: a for a in db.query(MediaAsset).filter(
+        MediaAsset.section == "product", MediaAsset.slot_key.in_(legacy_ids)
+    )} if legacy_ids else {}
     result = []
-    for row in query.order_by(Product.position, Product.name, Product.id):
+    for row in rows:
         image = row.image_url
         if not row.image_key and row.id in media and not media[row.id].storage_key.startswith("seeded/"):
             image = resolve_public_url(media[row.id].public_url, settings)
@@ -71,13 +72,33 @@ def products(db, public):
 def catalogue_router(require_admin):
     router = APIRouter(prefix="/api")
 
+    def listing(db, query, page):
+        rows, more = page_rows(query.order_by(Product.position, Product.name, Product.id), page)
+        return page_result(serialize_products(db, rows), more, page)
+
     @router.get("/products")
-    def public_list(db: Session = Depends(get_db)):
-        return products(db, True)
+    def public_list(page: PageNumber = None, category: str = "", db: Session = Depends(get_db)):
+        query = db.query(Product).filter(Product.published.is_(True))
+        if category:
+            query = query.filter(Product.category == category)
+        return listing(db, query, page)
+
+    @router.get("/brush-ids")
+    def brush_ids(db: Session = Depends(get_db)):
+        # Sitemap discovery only needs identifiers, never photos or descriptions.
+        rows = db.query(Product.id).filter_by(published=True, category="carbon-brushes").order_by(Product.id)
+        return [row.id for row in rows]
+
+    @router.get("/products/{product_id}")
+    def public_product(product_id: str, db: Session = Depends(get_db)):
+        row = db.query(Product).filter_by(id=product_id, published=True).first()
+        if row is None:
+            raise HTTPException(404, "Product not found.")
+        return serialize_products(db, [row])[0]
 
     @router.get("/admin/products", dependencies=[Depends(require_admin)])
-    def admin_list(db: Session = Depends(get_db)):
-        return products(db, False)
+    def admin_list(page: PageNumber = None, db: Session = Depends(get_db)):
+        return listing(db, db.query(Product), page)
 
     @router.put("/admin/products/{product_id}", dependencies=[Depends(require_admin)])
     async def save(product_id: str, details: str = Form(...), revision: int = Form(...),

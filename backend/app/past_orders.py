@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from .config import get_settings
 from .database import get_db
+from .pagination import PageNumber, page_result, page_rows
 from .models import MediaAsset, PastOrder
 from .schemas import ALLOWED_CATEGORIES
 from .storage import delete_stored_file, resolve_public_url, save_upload
@@ -38,9 +39,12 @@ def serialize(asset, private=False):
     return result
 
 
-def list_orders(db, private=False):
+def list_orders(db, page, private=False, category=""):
     rows = db.query(MediaAsset).options(joinedload(MediaAsset.past_order)).filter_by(section="delivery")
-    return [serialize(row, private) for row in rows.order_by(MediaAsset.updated_at.desc(), MediaAsset.id.desc())]
+    if category:
+        rows = rows.join(MediaAsset.past_order).filter(PastOrder.category == category)
+    items, more = page_rows(rows.order_by(MediaAsset.updated_at.desc(), MediaAsset.id.desc()), page)
+    return page_result([serialize(row, private) for row in items], more, page)
 
 
 def past_orders_router(require_admin):
@@ -48,14 +52,14 @@ def past_orders_router(require_admin):
     protected = [Depends(require_admin)]
 
     @router.get("/past-orders")
-    def published(response: Response, db: Session = Depends(get_db)):
+    def published(response: Response, page: PageNumber = None, category: str = "", db: Session = Depends(get_db)):
         response.headers["Cache-Control"] = "no-store"
-        return list_orders(db)
+        return list_orders(db, page, category=category)
 
     @router.get("/admin/past-orders", dependencies=protected)
-    def managed(response: Response, db: Session = Depends(get_db)):
+    def managed(response: Response, page: PageNumber = None, db: Session = Depends(get_db)):
         response.headers["Cache-Control"] = "private, no-store"
-        return list_orders(db, True)
+        return list_orders(db, page, private=True)
 
     @router.post("/admin/past-orders", dependencies=protected, status_code=201)
     async def publish(request_id: UUID = Form(...), title: str = Form(..., max_length=160),

@@ -3,7 +3,8 @@ import { Eye, EyeOff } from "lucide-react";
 import { readBrushGrades, setBrushGrades } from "@/lib/brush-grades";
 import { DeliveryEditor } from "./delivery-editor";
 import { FormEvent, useState } from "react";
-import { catalogueRequest, categories, Product } from "@/lib/catalogue";
+import { PageControls } from "@/components/ui/page-controls";
+import { cataloguePage, catalogueRequest, categories, Product } from "@/lib/catalogue";
 
 function newProduct(): Product {
   return {id: crypto.randomUUID(), category: "carbon-brushes", name:"", description:"", specifications:"",
@@ -15,6 +16,8 @@ export default function Admin() {
   const [key, setKey] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rows, setRows] = useState<Product[] | null>(null);
+  const [page, setPage] = useState(1);
+  const [hasNext, setHasNext] = useState(false);
   const [item, setItem] = useState<Product | null>(null);
   const [grades,setGrades] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
@@ -22,9 +25,13 @@ export default function Admin() {
   const [notice, setNotice] = useState("");
   const headers = {"X-Admin-Key": key};
 
-  async function load(event?: FormEvent) {
-    event?.preventDefault(); setBusy(true); setNotice("");
-    try {setRows(await catalogueRequest("admin/products", {headers}));}
+  async function refresh(target: number) {
+    const result = await cataloguePage<Product>("admin/products", target, {headers});
+    setRows(result.items); setPage(target); setHasNext(result.has_next);
+  }
+  async function load(target: number) {
+    setBusy(true); setNotice("");
+    try {await refresh(target);}
     catch (e) {setNotice(messageOf(e));}
     finally {setBusy(false);}
   }
@@ -34,18 +41,17 @@ export default function Admin() {
     if (!item) return;
     setBusy(true); setNotice("");
     try {
-      const {id, revision, image_url, ...details} = item;
+      const {id, revision, image_url: _image, ...details} = item;
       if (details.category === "carbon-brushes") {
         details.specifications = setBrushGrades(details.specifications, grades);
       }
       const data = new FormData();
       data.set("details", JSON.stringify(details)); data.set("revision", String(revision));
       if (photo) data.set("photo", photo);
-      const saved = await catalogueRequest("admin/products/" + id, {method:"PUT", headers, body:data});
+      await catalogueRequest("admin/products/" + id, {method:"PUT", headers, body:data});
       setItem(null);
-      setRows(previous => [...(previous || []).filter(p => p.id !== id), {...details,id,revision:saved.revision,image_url}]);
       setNotice(details.published ? "Published to the catalogue." : "Saved as a draft.");
-      try {setRows(await catalogueRequest("admin/products", {headers}));}
+      try {await refresh(revision ? page : 1);}
       catch {setNotice("Saved. Refresh the list to get the latest photo.");}
     } catch (e) {setNotice(messageOf(e));}
     finally {setBusy(false);}
@@ -58,7 +64,7 @@ export default function Admin() {
   }
   if (rows === null) return <main className="owner-login">
     <a href="/" className="shop-brand"><img src="/crown-carbon-brushes.png" alt="Crown Carbon Brushes" width="992" height="216"/></a>
-    <form onSubmit={load}>
+    <form onSubmit={event=>{event.preventDefault();load(1);}}>
       <h1>Workshop sign-in</h1><p>Manage your brushes and past orders.</p>
       <label htmlFor="owner-password">Password</label>
       <div className="password-input"><input id="owner-password" type={showPassword ? "text" : "password"} required autoComplete="current-password" value={key} onChange={e=>setKey(e.target.value)}/>
@@ -82,8 +88,9 @@ export default function Admin() {
       <div className="cc-tools"><button className="cc-action">Save product</button><button type="button" onClick={()=>edit(null)}>Cancel</button></div>
     </fieldset></form> : <>
       <div className="cc-tools"><button disabled={busy} className="cc-action" onClick={()=>edit(newProduct())}>Add product</button>
-        <button disabled={busy} onClick={()=>load()}>Refresh list</button><button disabled={busy} onClick={()=>{setRows(null);setKey("");setShowPassword(false);setNotice("");}}>Sign out</button></div>
+        <button disabled={busy} onClick={()=>load(page)}>Refresh list</button><button disabled={busy} onClick={()=>{setRows(null);setKey("");setShowPassword(false);setNotice("");}}>Sign out</button></div>
       <ul>{rows.map(row=><li key={row.id}><div><strong>{row.name}</strong><small>{row.published ? "Published" : "Draft"}</small></div><button disabled={busy} onClick={()=>edit(row)}>Edit<span className="sr-only"> {row.name}</span></button></li>)}</ul>
+      <PageControls page={page} hasNext={hasNext} busy={busy} onPage={load}/>
       <DeliveryEditor adminKey={key}/>
     </>}
   </main>;

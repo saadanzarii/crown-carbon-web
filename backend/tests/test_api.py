@@ -309,6 +309,69 @@ class BackendApiTests(unittest.TestCase):
         self.assertEqual(save(2)[0], 200)
         self.assertNotIn(product_id, [p["id"] for p in public()])
 
+    def test_catalogue_pages_and_public_discovery(self):
+        from app.database import SessionLocal
+        from app.models import Product
+
+        with SessionLocal() as db:
+            for i in range(102):
+                db.add(Product(id=f"brush-{i:03}", category="carbon-brushes", name="Motor brush",
+                               description="Made to size", image_url="/test.png", published=i != 101))
+            db.commit()
+
+        auth = {"X-Admin-Key": "test-admin-secret"}
+        def get(path, query=b"", headers=None):
+            status, _, body = self.request("GET", path, query_string=query, headers=headers)
+            self.assertEqual(status, 200)
+            return json.loads(body)
+
+        self.assertEqual(len(get("/api/products")), 10)
+        seen = []
+        for page in range(1, 12):
+            batch = get("/api/products", f"page={page}&category=carbon-brushes".encode())
+            self.assertEqual(len(batch["items"]), 10 if page < 11 else 2)
+            self.assertEqual(batch["has_next"], page < 11)
+            seen.extend(row["id"] for row in batch["items"])
+        self.assertEqual(len(set(seen)), 102)
+        self.assertEqual(set(seen), set(get("/api/brush-ids")))
+        self.assertEqual(get("/api/products/brush-100")["id"], "brush-100")
+        self.assertEqual(self.request("GET", "/api/products/brush-101")[0], 404)
+        self.assertEqual(len(get("/api/admin/products", b"page=2", auth)["items"]), 10)
+        self.assertEqual(self.request("GET", "/api/admin/products", query_string=b"page=2")[0], 401)
+        self.assertEqual(self.request("GET", "/api/products", query_string=b"page=0")[0], 422)
+
+    def test_delivery_pages_and_targeted_hero(self):
+        from app.database import SessionLocal
+        from app.models import MediaAsset, PastOrder
+
+        with SessionLocal() as db:
+            for i in range(21):
+                asset = MediaAsset(section="delivery", slot_key=str(i), title=f"Batch {i}",
+                                   storage_key=f"test/{i}", public_url="/test.png")
+                asset.past_order = PastOrder(category="springs" if i == 0 else "carbon-brushes",
+                                             batch_size=10, dispatch_month="2026-10", user_id="private")
+                db.add(asset)
+            db.commit()
+
+        def order_page(page, category="carbon-brushes", private=False):
+            headers = {"X-Admin-Key": "test-admin-secret"} if private else {}
+            path = "/api/admin/past-orders" if private else "/api/past-orders"
+            status, _, body = self.request("GET", path, headers=headers,
+                query_string=f"page={page}&category={category}".encode())
+            self.assertEqual(status, 200)
+            return json.loads(body)
+        first, second = order_page(1), order_page(2)
+        self.assertTrue(first["has_next"])
+        self.assertFalse(second["has_next"])
+        self.assertEqual(len({r["id"] for r in first["items"] + second["items"]}), 20)
+        self.assertTrue(all("user_id" not in row for row in first["items"]))
+        self.assertEqual(order_page(3)["items"], [])
+        self.assertEqual(len(order_page(1, "springs")["items"]), 1)
+        self.assertEqual(order_page(3, private=True)["items"][0]["user_id"], "private")
+        self.assertEqual(len(json.loads(self.request("GET", "/api/media")[2])), 10)
+        hero = json.loads(self.request("GET", "/api/media", query_string=b"section=hero&slot_key=hero-1")[2])
+        self.assertEqual([image["slot_key"] for image in hero], ["hero-1"])
+
     def test_upload_and_delete_media(self) -> None:
         png_bytes = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
         multipart_body, content_type = _build_multipart_body(

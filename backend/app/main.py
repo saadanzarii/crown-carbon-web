@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 from .past_orders import past_orders_router
+from .pagination import PageNumber, PAGE_SIZE
 from .catalogue import catalogue_router, seed_products
 from .config import Settings, get_settings
 from .database import SessionLocal, create_tables, get_db
@@ -100,6 +101,8 @@ def create_app() -> FastAPI:
     @application.get("/api/media", response_model=List[MediaAssetOut])
     def list_media(
         section: Optional[str] = Query(default=None),
+        slot_key: Optional[str] = Query(default=None, max_length=80),
+        page: PageNumber = 1,
         db: Session = Depends(get_db),
     ) -> List[MediaAssetOut]:
         query = db.query(MediaAsset)
@@ -112,7 +115,10 @@ def create_app() -> FastAPI:
                 )
             query = query.filter(MediaAsset.section == normalized)
 
-        assets = query.order_by(MediaAsset.section.asc(), MediaAsset.sort_order.asc(), MediaAsset.id.asc()).all()
+        if slot_key:
+            query = query.filter(MediaAsset.slot_key == slot_key)
+        assets = (query.order_by(MediaAsset.section, MediaAsset.sort_order, MediaAsset.id)
+                  .offset(((page or 1) - 1) * PAGE_SIZE).limit(PAGE_SIZE).all())
         return [serialize_media(asset, settings) for asset in assets]
 
     @application.post(

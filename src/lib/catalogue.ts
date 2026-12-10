@@ -23,3 +23,23 @@ export async function catalogueRequest(path: string, options: RequestInit = {}) 
   }
   return res.status === 204 ? null : res.json();
 }
+
+export type CataloguePage<T> = { items: T[]; has_next: boolean };
+
+export async function cataloguePage<T>(path: string, page: number, options: RequestInit = {}, category = ""): Promise<CataloguePage<T>> {
+  const query = new URLSearchParams({page: String(page)});
+  if (category) query.set("category", category);
+  const result = await catalogueRequest(path + "?" + query, options);
+  if (!Array.isArray(result?.items) || typeof result.has_next !== "boolean") {
+    throw new Error("The gallery is temporarily unavailable. Please try again after the API update.");
+  }
+  return result;
+}
+
+export function brushPath(id: string) {
+  return "/carbon-brushes/" + encodeURIComponent(id);
+}
+
+export function cataloguePath(page: number) {
+  return page === 1 ? "/" : "/?page=" + page;
+}
