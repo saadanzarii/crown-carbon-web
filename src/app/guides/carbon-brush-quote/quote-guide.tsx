@@ -1,13 +1,12 @@
 "use client";
 import {useState} from "react";
+import {brushQuoteChat} from "@/lib/workshop";
 import {Header} from "@/components/layout/header";
 import {Footer} from "@/components/layout/footer";
 
 export default function QuoteGuide() {
   const [lang,setLang] = useState<"en"|"hi">("en");
   const hi = lang === "hi";
-  const message = hi ? "मुझे कार्बन ब्रश का कोटेशन चाहिए।\nमाप (mm) –\nग्रेड (अगर पता हो) –\nमात्रा –\nडिलीवरी शहर –"
-    : "Please quote for replacement carbon brushes.\nSize (mm) –\nGrade (if known) –\nPieces –\nDelivery city –";
   return <div lang={lang} className="shop foundry">
     <Header lang={lang} setLang={setLang}/>
     <main className="brush-quote-guide">
@@ -22,7 +21,7 @@ export default function QuoteGuide() {
         <li><h2>{hi ? "मात्रा और डिलीवरी" : "Batch quantity and delivery"}</h2>
           <p>{hi ? "कितने पीस चाहिए और किस शहर में चाहिए, यह बताएँ। कोई तय तारीख है तो उसे भी लिखें।" : "Tell us how many pieces you need and the delivery city. If the batch is for a planned shutdown, include the date your team needs it."}</p></li>
       </ol>
-      <div className="cc-tools"><a className="cc-action" href={"https://wa.me/917400202234?text="+encodeURIComponent(message)}>{hi ? "WhatsApp पर जानकारी भेजें" : "Send details on WhatsApp"}</a>
+      <div className="cc-tools"><a className="cc-action" href={brushQuoteChat(lang)}>{hi ? "WhatsApp पर जानकारी भेजें" : "Send details on WhatsApp"}</a>
         <a href="/#contact">{hi ? "कोटेशन फ़ॉर्म खोलें" : "Use the quote form"} ↗</a></div>
     </main><Footer lang={lang}/></div>;
 }

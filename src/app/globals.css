@@ -243,10 +243,12 @@
 .foundry-cover:after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#15191b 9%,rgba(21,25,27,.98) 31%,rgba(21,25,27,.7) 48%,rgba(21,25,27,.03) 82%);}
 .cover-inner {padding-block:clamp(3.4rem,7vw,7rem);}
 .cover-inner>p:first-child {font:600 .82rem/1.5 system-ui;letter-spacing:.045em;color:#f1bc99;}
-.foundry-cover h1 {font-size:clamp(3.3rem,6.4vw,6.6rem);line-height:.99;margin:1.3rem 0;text-wrap:initial;}
-.foundry-cover h1 em {color:#eab18d;font-style:normal;}
+.foundry-cover h1 {max-width:17ch;font-size:clamp(2.9rem,5.2vw,5.4rem);line-height:1.04;margin:0 0 1.1rem;text-wrap:balance;}
+.foundry-cover h1 em {display:block;color:#eab18d;font-style:normal;}
 .cover-inner>p:not(:first-child) {max-width:39ch;color:#e0e1df;line-height:1.55;font-size:1.1rem;}
 .foundry .shop-primary,.foundry .shop-secondary {border-radius:3px;}
+.hero-catalogue {display:inline-flex;align-items:center;gap:4px;min-height:44px;padding-inline:5px;text-decoration:underline;text-underline-offset:4px;}
+.foundry[lang=hi] .foundry-cover h1 {line-height:1.24;letter-spacing:normal;}
 .foundry-cover .shop-primary {background:#edba97;color:#1e2224;}
 .foundry-cover .shop-secondary {color:white;background:#212728;border-color:#89918f;}
 .production-totals {display:grid;grid-template-columns:1fr 1.4fr 1fr;padding-block:clamp(24px,3.8vw,54px);}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Home from "./home";
+import { workshopMap } from "@/lib/workshop";
 import { cataloguePath } from "@/lib/catalogue";
 import { publishedBrushes, siteUrl } from "@/lib/public-catalogue";
 
@@ -11,7 +12,7 @@ function pageNumber(value: string | string[] | undefined) {
   return Number(value);
 }
 const title = "Industrial Carbon Brush Manufacturer in Mumbai | Crown Carbon Brushes";
-const description = "Standard and custom carbon brushes for industrial motors and generators. Share a grade, size or sample with our Mumbai workshop for a quote. We supply across India.";
+const description = "Industrial carbon brushes made in Malad, Mumbai, with dispatch across India. Send your brush photo, dimensions and batch quantity for a quote from the workshop.";
 
 export async function generateMetadata({searchParams}: Props): Promise<Metadata> {
   const page = pageNumber((await searchParams).page);
@@ -26,7 +27,7 @@ const workshop = {
   name:"Crown Carbon Brushes", url:siteUrl, telephone:"+917400202234",
   email:"crowncarbonbrush@gmail.com", image:siteUrl + "/og-image.png",
   address:{"@type":"PostalAddress",streetAddress:"Malad West",addressLocality:"Mumbai",addressRegion:"Maharashtra",postalCode:"400095",addressCountry:"IN"},
-  areaServed:"India",
+  areaServed:"India", hasMap:workshopMap, description,
 };
 
 export default async function Page({searchParams}: Props) {
