@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowUpRight, Phone, MapPin } from "lucide-react";
-import { workshopMap } from "@/lib/workshop";
+import { ArrowUpRight, Phone, Mail, MapPin } from "lucide-react";
+import { workshopEmail, workshopMap } from "@/lib/workshop";
 import { categories } from "@/lib/catalogue";
 import { useState, useEffect, ChangeEvent, FormEvent } from "react";
 import { translations } from "@/lib/translations";
@@ -151,7 +151,7 @@ export function ContactSection({ lang, prefill }: ContactSectionProps) {
   return <section id="contact" className="shop-contact"><div className="shop-width contact-grid">
     <div><h2>{hi?"वर्कशॉप से बात करें":"Talk to the workshop"}</h2>
     <p>{hi?"कोटेशन के लिए ब्रश का माप, मात्रा और डिलीवरी का शहर बताएँ।":"For a quote, share the brush size, quantity and delivery city."}</p>
-    <address><a href="tel:+917400202234"><Phone size={18}/> +91 74002 02234</a><a href="tel:+919224245981"><Phone size={18}/> +91 92242 45981</a><a href={workshopMap} className="workshop-location"><MapPin size={18} aria-hidden="true"/><span>{t.officeVal}<br/><u>{hi ? "Google Maps पर देखें" : "View workshop on Google Maps"}</u></span></a></address></div>
+    <address><a href="tel:+917400202234"><Phone size={18}/> +91 74002 02234</a><a href="tel:+919224245981"><Phone size={18}/> +91 92242 45981</a><a href={"mailto:" + workshopEmail}><Mail size={18} aria-hidden="true"/>{workshopEmail}</a><a href={workshopMap} className="workshop-location"><MapPin size={18} aria-hidden="true"/><span>{t.officeVal}<br/><u>{hi ? "Google Maps पर देखें" : "View workshop on Google Maps"}</u></span></a></address></div>
     <form onSubmit={handleSubmit}><h3>{hi?"कोटेशन माँगें":"Request a quote"}</h3>
     <div className="contact-fields">{(["name","email","phone","company"] as const).map((id,i)=><label key={id}>{[t.formName,t.formEmail,t.formPhone,t.formCompany][i]}
     <input id={id} name={id} type={id==="phone"?"tel":id==="email"?"email":"text"} autoComplete={["name","email","tel","organization"][i]} required={i<2} value={formData[id]} onChange={handleChange}/></label>)}</div>

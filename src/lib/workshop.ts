@@ -1,3 +1,4 @@
+export const workshopEmail = "saad@crowncarbonbrush.in";
 export const workshopMap = "https://www.google.com/maps/place/crown+carbon+brush/data=!4m2!3m1!1s0x0:0x6f760eeeec3d1c6b";
 
 export function brushQuoteChat(lang: "en" | "hi") {

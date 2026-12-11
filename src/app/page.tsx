@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Home from "./home";
-import { workshopMap } from "@/lib/workshop";
+import { workshopEmail, workshopMap } from "@/lib/workshop";
 import { cataloguePath } from "@/lib/catalogue";
 import { publishedBrushes, siteUrl } from "@/lib/public-catalogue";
 
@@ -25,7 +25,7 @@ export async function generateMetadata({searchParams}: Props): Promise<Metadata>
 const workshop = {
   "@context":"https://schema.org", "@type":"LocalBusiness", "@id":siteUrl + "/#workshop",
   name:"Crown Carbon Brush", url:siteUrl, telephone:"+917400202234",
-  email:"crowncarbonbrush@gmail.com", image:siteUrl + "/og-image.png",
+  email:workshopEmail, image:siteUrl + "/og-image.png",
   address:{"@type":"PostalAddress",streetAddress:"Malad West",addressLocality:"Mumbai",addressRegion:"Maharashtra",postalCode:"400095",addressCountry:"IN"},
   areaServed:"India", hasMap:workshopMap, description,
 };

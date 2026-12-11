@@ -39,7 +39,9 @@ def quote_message(inquiry: Inquiry, recipient: str, settings: Settings) -> Email
             f"Hello {inquiry.name},\n\nWe received your quote request #{inquiry.id}. "
             f"Our workshop will review the details and reply with pricing.\n\n"
             f"Your request\n{details}\n\nYou can reply to this email with any corrections.\n"
-            "Crown Carbon Brush"
+            "Best regards,\nCrown Carbon Brush\n"
+            f"{settings.company_email} | https://crowncarbonbrush.in\n"
+            "+91 74002 02234 | +91 92242 45981"
         )
     else:
         msg["To"] = settings.company_email

@@ -1,4 +1,5 @@
-import nodemailer from "nodemailer";
+import { workshopMailer } from "@/lib/workshop-mail";
+import { workshopEmail } from "@/lib/workshop";
 import { leadSources } from "@/lib/lead-source";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -48,25 +49,10 @@ export async function POST(request) {
       return Response.json(forwardBody, { status: forwardRes.status });
     }
 
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      return Response.json(
-        {
-          error:
-            "Contact backend is not configured yet. Start the FastAPI backend or configure EMAIL_USER and EMAIL_PASS in .env.local.",
-        },
-        { status: 503 }
-      );
+    const mailer = workshopMailer();
+    if (!mailer) {
+      return Response.json({ error: "Contact email is not configured." }, { status: 503 });
     }
-
-    const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 587,
-      secure: false,
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
 
     const safeName = escapeHtml(name);
     const safeCompany = escapeHtml(company || "Not provided");
@@ -80,8 +66,8 @@ export async function POST(request) {
       ? leadSources[attribution.source] : null;
 
     const companyMailOptions = {
-      from: process.env.EMAIL_USER,
-      to: "crowncarbonbrush@gmail.com",
+      from: mailer.from,
+      to: workshopEmail,
       replyTo: email,
       subject: `New Contact Form Submission from ${name}`,
       html: `
@@ -97,8 +83,9 @@ export async function POST(request) {
     };
 
     const customerMailOptions = {
-      from: process.env.EMAIL_USER,
+      from: mailer.from,
       to: email,
+      replyTo: workshopEmail,
       subject: "Thank you for contacting Crown Carbon Brush",
       html: `
         <h2>Thank you for your inquiry</h2>
@@ -112,13 +99,14 @@ export async function POST(request) {
         <p style="color: #666; font-size: 12px;">
           Crown Carbon Brush<br>
           Malad West, Mumbai, 400095, India<br>
-          Phone: +91 7400202234 | +91 9224245981
+          <a href="mailto:${workshopEmail}">${workshopEmail}</a> | <a href="https://crowncarbonbrush.in">crowncarbonbrush.in</a><br>
+          +91 74002 02234 | +91 92242 45981
         </p>
       `,
     };
 
-    await transporter.sendMail(companyMailOptions);
-    await transporter.sendMail(customerMailOptions);
+    await mailer.transport.sendMail(companyMailOptions);
+    await mailer.transport.sendMail(customerMailOptions);
 
     return Response.json(
       { message: "Email sent successfully" },

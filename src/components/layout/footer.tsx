@@ -1,3 +1,4 @@
+import { workshopEmail } from "@/lib/workshop";
 import { ArrowUpRight } from "lucide-react";
 
 import { CookieChoice } from "./cookie-choice";
@@ -13,7 +14,7 @@ export function Footer({lang}: {lang:"en"|"hi"}) {
       <a href="/past-orders">{hi?"पिछले ऑर्डर":"Past orders"}</a>
       <a href="/privacy">{hi?"गोपनीयता":"Privacy"}</a>
       <CookieChoice lang={lang}/>
-      <a href="mailto:crowncarbonbrush@gmail.com">crowncarbonbrush@gmail.com <ArrowUpRight size={15}/></a>
+      <a href={"mailto:" + workshopEmail}>{workshopEmail} <ArrowUpRight size={15}/></a>
     </div>
   </div></footer>;
 }

@@ -1,3 +1,4 @@
+import { workshopEmail } from "@/lib/workshop";
 import type { Metadata } from "next";
 import { CookieChoice } from "@/components/layout/cookie-choice";
 export const metadata: Metadata = {title:"Privacy and cookies | Crown Carbon Brush",alternates:{canonical:"/privacy"}};
@@ -12,6 +13,6 @@ export default function Privacy() {
     <p>We remember your cookie choice for 180 days. You can change it below. Declining clears the source cookie for future requests. To ask about an enquiry already sent, contact the workshop.</p>
     <CookieChoice lang="en"/>
     <h2>Contact the workshop</h2>
-    <a href="mailto:crowncarbonbrush@gmail.com">crowncarbonbrush@gmail.com</a>
+    <a href={"mailto:" + workshopEmail}>{workshopEmail}</a>
   </main>;
 }

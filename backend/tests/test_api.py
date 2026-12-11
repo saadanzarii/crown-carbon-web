@@ -276,6 +276,8 @@ class BackendApiTests(unittest.TestCase):
             self.assertEqual(mail.call_count, 2)
             message = mail.call_args.args[0]
             self.assertEqual(message["To"], "buyer@example.com")
+            self.assertEqual(message["Reply-To"], "saad@crowncarbonbrush.in")
+            self.assertIn("saad@crowncarbonbrush.in", message.get_content())
             self.assertIn("Please quote 200 EG224 brushes.", message.get_content())
             self.assertIn("Part: Carbon brushes", message.get_content())
 
