@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_pass: str = ""
-    company_email: str = "saad@crowncarbonbrush.in"
+    company_email: str = "crowncarbonbrush@gmail.com"
     quote_mail_url: str = ""
     quote_mail_token: str = ""
 

@@ -84,12 +84,10 @@ photos in Storage. Render's local filesystem is temporary.
 Quote requests are saved before email delivery. On Render Free set
 `QUOTE_MAIL_URL=https://crowncarbonbrush.in/api/quote-mail` and a private
 `QUOTE_MAIL_TOKEN`. In the Vercel Production environment set the same
-`QUOTE_MAIL_TOKEN`, `ZOHO_SMTP_HOST` (the outgoing server listed in Zoho Mail),
-and `ZOHO_SMTP_PASSWORD` (an app password for saad@crowncarbonbrush.in).
-Redeploy Vercel after saving both Zoho settings. Until both are present, the
-relay uses its existing EMAIL_USER / EMAIL_PASS credentials. On Render, any
-COMPANY_EMAIL override must point to saad@crowncarbonbrush.in.
-The database tracks acceptance for the customer and workshop separately. To recover one missing customer copy,
+`QUOTE_MAIL_TOKEN`, `EMAIL_USER` (the workshop Gmail address), and `EMAIL_PASS`
+(a Google App Password). Redeploy each service after changing its environment.
+The Vercel function sends through Gmail and the database tracks acceptance for
+the customer and workshop separately. To recover one missing customer copy,
 use the authenticated `POST /api/admin/inquiries/{id}/confirmation` endpoint.
 
 Free services have quotas and may sleep or pause during inactivity. Back up
