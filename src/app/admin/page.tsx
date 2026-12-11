@@ -64,7 +64,7 @@ export default function Admin() {
     return <label>{label}{multiline ? <textarea rows={3} {...props}/> : <input {...props}/>}</label>;
   }
   if (rows === null) return <main className="owner-login">
-    <a href="/" className="shop-brand"><img src="/crown-carbon-brushes.png" alt="Crown Carbon Brushes" width="992" height="216"/></a>
+    <a href="/" className="shop-brand"><img src="/crown-carbon-brush.png" alt="Crown Carbon Brush" width="992" height="216"/></a>
     <form onSubmit={event=>{event.preventDefault();load(1);}}>
       <h1>Workshop sign-in</h1><p>Manage your brushes and past orders.</p>
       <label htmlFor="owner-password">Password</label>

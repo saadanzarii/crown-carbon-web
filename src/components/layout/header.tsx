@@ -27,8 +27,8 @@ export function Header({ lang, setLang }: HeaderProps) {
     <a key={href} href={href} aria-current={path === href ? "page" : undefined}>{hi ? hindi : en}</a>
   );
   return <header className="shop-head"><div className="shop-width">
-    <a href="/" className="shop-brand" aria-label="Crown Carbon Brushes">
-      <img src="/crown-carbon-brushes.png" alt="" width="992" height="216"/>
+    <a href="/" className="shop-brand" aria-label="Crown Carbon Brush">
+      <img src="/crown-carbon-brush.png" alt="" width="992" height="216"/>
     </a>
     <nav className="desktop-links" aria-label={hi ? "मुख्य मेनू" : "Main menu"}>{navigation}</nav>
     <div className="shop-actions">

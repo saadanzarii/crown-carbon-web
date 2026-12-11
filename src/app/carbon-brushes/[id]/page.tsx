@@ -14,7 +14,7 @@ const getBrush = cache(async (id: string) => {
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const product = await getBrush((await params).id);
-  const title = product.name + " | Crown Carbon Brushes";
+  const title = product.name + " | Crown Carbon Brush";
   const description = product.description.slice(0, 180);
   const canonical = brushPath(product.id);
   return {title, description, alternates:{canonical},
@@ -26,7 +26,7 @@ export default async function BrushPage({params}: Props) {
   const product = await getBrush((await params).id);
   const structured = {"@context":"https://schema.org","@type":"Product",name:product.name,
     description:product.description, image:new URL(product.image_url,siteUrl).href,
-    url:siteUrl+brushPath(product.id),brand:{"@type":"Brand",name:"Crown Carbon Brushes"}};
+    url:siteUrl+brushPath(product.id),brand:{"@type":"Brand",name:"Crown Carbon Brush"}};
   return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structured).replace(/</g,"\\u003c")}}/>
     <BrushDetails product={product}/></>;
 }

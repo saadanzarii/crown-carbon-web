@@ -29,7 +29,7 @@ export async function POST(request) {
   });
   try {
     const result = await transport.sendMail({
-      from: { name: "Crown Carbon Brushes", address: user },
+      from: { name: "Crown Carbon Brush", address: user },
       to: mail.to, replyTo: mail.replyTo, subject: mail.subject, text: mail.text,
     });
     if (result.accepted.length === 1) return Response.json({ accepted: true });

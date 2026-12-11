@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { CookieChoice } from "@/components/layout/cookie-choice";
-export const metadata: Metadata = {title:"Privacy and cookies | Crown Carbon Brushes",alternates:{canonical:"/privacy"}};
+export const metadata: Metadata = {title:"Privacy and cookies | Crown Carbon Brush",alternates:{canonical:"/privacy"}};
 
 export default function Privacy() {
   return <main className="privacy-page">
-    <a href="/">← Crown Carbon Brushes</a><h1>Privacy and cookies</h1>
+    <a href="/">← Crown Carbon Brush</a><h1>Privacy and cookies</h1>
     <h2>When you request a quote</h2>
     <p>We save your name, email and brush requirements, along with any company name and phone number you provide. Our workshop uses these details to respond, prepare a quotation and follow up on your request. Our hosting and email providers help us store and deliver enquiries.</p>
     <h2>How you found us</h2>

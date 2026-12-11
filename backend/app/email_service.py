@@ -34,17 +34,17 @@ def quote_message(inquiry: Inquiry, recipient: str, settings: Settings) -> Email
     if recipient == "customer":
         msg["To"] = inquiry.email
         msg["Reply-To"] = settings.company_email
-        msg["Subject"] = f"Your Crown Carbon Brushes quote request #{inquiry.id}"
+        msg["Subject"] = f"Your Crown Carbon Brush quote request #{inquiry.id}"
         msg.set_content(
             f"Hello {inquiry.name},\n\nWe received your quote request #{inquiry.id}. "
             f"Our workshop will review the details and reply with pricing.\n\n"
             f"Your request\n{details}\n\nYou can reply to this email with any corrections.\n"
-            "Crown Carbon Brushes"
+            "Crown Carbon Brush"
         )
     else:
         msg["To"] = settings.company_email
         msg["Reply-To"] = inquiry.email
-        msg["Subject"] = f"New Crown Carbon Brushes quote request #{inquiry.id}"
+        msg["Subject"] = f"New Crown Carbon Brush quote request #{inquiry.id}"
         msg.set_content(
             f"Name: {inquiry.name}\nEmail: {inquiry.email}\n"
             f"Phone: {inquiry.phone or 'Not provided'}\nCompany: {inquiry.company or 'Not provided'}\n\n{details}"

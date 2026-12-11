@@ -5,8 +5,8 @@ import { CookieChoice } from "./cookie-choice";
 export function Footer({lang}: {lang:"en"|"hi"}) {
   const hi = lang === "hi";
   return <footer className="crown-footer"><div className="shop-width">
-    <a href="/" className="footer-brand" aria-label="Crown Carbon Brushes">
-      <img src="/crown-carbon-brushes-light.png" alt="" width="992" height="216"/>
+    <a href="/" className="footer-brand" aria-label="Crown Carbon Brush">
+      <img src="/crown-carbon-brush-light.png" alt="" width="992" height="216"/>
     </a>
     <div className="footer-links">
       <a href="/#products">{hi?"ब्रश सूची":"Brush catalogue"}</a>
